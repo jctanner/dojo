@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `bf2e9eb2d8aa0b83ac7ba4897d4676c03a7dad94`; release `/opt/dojo/releases/bf2e9eb`.
+- Current Dojo source: `3b2482cb1c2e5c1e9a2adbf41587436fca6f18ba`; release `/opt/dojo/releases/3b2482c`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -340,4 +340,37 @@ both patches, and instructions matched the tested bytes. HTTPS health returned
 200; unauthenticated API access returned 401. The executor and regression-writing
 exercises were Accepted through the deployed HTTPS browser runtime. No reboot
 was performed for this static-assets-only release; earlier reboot evidence
+remains recorded above.
+
+## Design patterns course (2026-12-01)
+
+Source `3b2482cb1c2e5c1e9a2adbf41587436fca6f18ba` adds Design Patterns Without
+the Jargon: ten readings and fourteen ordinary Python exercises. Course:
+`https://dojo.tailcb82af.ts.net/#/courses/design-patterns`.
+The opening lessons distinguish design patterns from star/diamond terminology;
+subsequent lessons teach creation, interfaces, policy/action separation, wrappers,
+observers, state machines, and composition with explicit tradeoffs.
+See `docs/design-patterns-course.md` for curriculum and execution details.
+
+Image ID `2bd5698cd9d54e5cf851df0eb05458b30452e2ec4e0da8aced30b880891bbd81`.
+Offline static-assets build from the original pinned runtime image. Release
+`3b2482c` was prewarmed and activated; `bf2e9eb` remains available for rollback.
+The existing Python browser harness now supports synchronous def solve via the
+python format alongside unchanged async def solve for python-asyncio. Its opaque
+sandbox, restricted network policy, and parent deadline remain in place. No
+server endpoint, credential, VM package, networking, or runtime dependency changed.
+
+Validation: full npm test passed. All fourteen new solutions were Accepted and
+all starters failed in native Python and browser Pyodide. Browser regression
+checks covered asyncio await, TaskGroup, and timeout cases, with their async
+result labels preserved. Course UI checks passed for syntax highlighting,
+results, saved progress, topic filtering, and all ten readings at desktop/mobile
+widths. A synchronous blocked loop was terminated; sandbox parent/API access was
+blocked; a subsequent submission succeeded.
+
+After activation, served HTML, app JS, Python runner/harness, curriculum, and
+problem metadata matched the tested source. HTTPS health returned 200 and
+unauthenticated API access returned 401. Adapter, design-pattern capstone, and
+existing asyncio-await solutions were Accepted on the deployed HTTPS runtime.
+No reboot was needed for this static-assets-only update; prior reboot evidence
 remains recorded above.
