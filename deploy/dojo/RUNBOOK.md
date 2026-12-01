@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `3b963f1beae3897d96d98eefe9149b1679cd5064`; release `/opt/dojo/releases/3b963f1`.
+- Current Dojo source: `492dfd4da5e2703600ec8b2b32eb66d3cb90c527`; release `/opt/dojo/releases/492dfd4`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -416,3 +416,38 @@ attention, and all-reduce solutions were Accepted on the deployed HTTPS browser
 runtime, along with the existing pattern adapter and asyncio-await exercises.
 No reboot was needed for this static-assets release; earlier reboot evidence
 remains recorded above.
+
+
+## Programs and degree progress (2026-12-01)
+
+Source `492dfd4da5e2703600ec8b2b32eb66d3cb90c527` adds five programs with
+required course sequences, electives, outcomes, and capstones. Entry point:
+`https://dojo.tailcb82af.ts.net/#/programs`.
+Program dashboards derive unique-lesson percentages and required-course counts
+from existing user progress. Shared coursework earns credit across programs.
+Following a program puts its card on Home without resetting existing work.
+Coursework and self-assessed capstone review are separate completion milestones;
+capstone evidence and checklist state use the existing account progress store.
+See `docs/programs.md` for weighting, storage keys, and completion semantics.
+
+Image ID `c1355703682d2d1c45845fa48ddb5636801bf3b9f512f473d294a2f5e405a242`.
+Built offline from the original runtime image with static assets only. Release
+`492dfd4` was prewarmed and activated with health passing; `3b963f1` remains the
+rollback release. No backend migration, credential, package, or networking change.
+
+Validation: full npm test passed, including all existing exercise fixtures and
+new program tests for required references/coverage, existing/shared credit,
+unique weighting, electives, follow/unfollow preservation, user isolation,
+completion reversal, and next-step selection. Browser tests verified a real
+Accepted exercise and a reading completion rolling into multiple program totals,
+all program/capstone pages at desktop/mobile widths, escaped persistent evidence,
+review gating and invalidation, and invalid routes. Synthetic account API tests
+verified saved state on a second simulated device and independent user progress.
+No production account credentials were used or account data modified by testing.
+
+After activation, served HTML, app/learning/program modules, program curriculum,
+and CSS matched local SHA-256 hashes. HTTPS health returned 200; unauthenticated
+API access returned 401. The deployed browser modules rendered five program
+cards and correctly calculated shared credit, percentages, completed-course
+counts, and the next lesson from synthetic in-memory progress. No reboot was
+needed for this static-assets release; earlier reboot evidence remains above.
