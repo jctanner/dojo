@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `7fb20d9d3226d5b79d80479f5e1f20a8974c59a3`; release `/opt/dojo/releases/7fb20d9`.
+- Current Dojo source: `e73d799c1cc3b3842fdb12c6f6cd78e95fe5ee44`; release `/opt/dojo/releases/e73d799`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -548,3 +548,13 @@ unauthenticated API access returned 401. All three deployed CPU solutions passed
 through the real engine; the progress bridge credited 3/5 lessons in an in-memory
 test store and ignored messages from a wrong source window. Both elective links
 rendered. These live checks used no production account credentials or writes.
+
+The final asset-complete release is `e73d799c1cc3b3842fdb12c6f6cd78e95fe5ee44`,
+image `f879c3b3df31f75200d4620a9b69759e067ec40d98be109821354c6b472ef068`.
+It adds the upstream `/images/fire.gif` dependency referenced by the processor
+SVG for bus-contention indication, and includes it in the source archive and
+hash manifest. Activation passed; rollback release is `7fb20d9`. Full npm test
+passed again. All 23 checked live assets matched local hashes, health returned
+200, and protected API access returned 401. All three live labs and progress
+checks passed again. The SVG's resolved warning-image URL loaded successfully
+in the browser (256 pixels wide), with no missing lab/vendor resources observed.
