@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `a0ab72aed1cf554f4cd42b4ce5abc7aba5237481`; release `/opt/dojo/releases/a0ab72a`.
+- Current Dojo source: `bf2e9eb2d8aa0b83ac7ba4897d4676c03a7dad94`; release `/opt/dojo/releases/bf2e9eb`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -304,4 +304,40 @@ WASM binary, and Go support JS matched the tested files byte-for-byte. Health
 returned 200 and unauthenticated API access returned 401. Both the first Go
 exercise and capstone were Accepted through the deployed HTTPS browser runtime.
 No reboot was needed for this static-assets-only update; prior reboot evidence
+remains recorded above.
+
+## Markov core development course (2026-12-01)
+
+Source `bf2e9eb2d8aa0b83ac7ba4897d4676c03a7dad94` adds eight Go exercises and
+eight readings, including a three-stage native repository lab. Course:
+`https://dojo.tailcb82af.ts.net/#/courses/markov-core-development`.
+The lab bundle at `/labs/markov-core/lab.tar.gz` contains checksummed starter and
+reference patches against Markov `718f611c2cba1b112d62382de6f2a63e1b7e94ba`.
+It teaches a course-only text_join primitive, parser/CLI/schema/docs integration,
+and real SQLite checkpoint/register/public-resume tests. See
+`docs/markov-core-course.md` for source grounding and explicit browser reductions.
+The Go basics course now links forward to this published course. Long prose
+identifiers wrap on mobile without introducing page-wide horizontal scrolling.
+
+Image ID `1d85521b972ffc7c684fe1b96c85ad53bc10a5cbea066e7adbc8a5e56c99b95f`.
+Built offline by copying static assets into the same original runtime image.
+Release `bf2e9eb` was prewarmed and activated; `a0ab72a` is retained for rollback.
+No Markov service was deployed: the actual native lab was tested in isolated
+ignored checkouts on m720q. No credentials, backend, VM packages, or networking
+were changed for this course release.
+
+Validation: all eight references passed and all starters failed in native Go
+and browser execution. Full Dojo npm tests and browser UI/progress/mobile checks
+passed. Both lab patches apply cleanly to the pinned base, and extracted bundle
+hashes match the source files. The native starter compiled and failed for its
+intended missing behavior/wiring. The reference passed full Markov make test,
+make vet, make fmt, make build, focused TextJoin race checks, and real CLI YAML
+validation/execution/schema checks. Public Engine.Resume replayed the completed
+register without re-executing text_join after a later fixture failure.
+
+After activation, live CSS, app JS, curriculum, exercise metadata, lab bundle,
+both patches, and instructions matched the tested bytes. HTTPS health returned
+200; unauthenticated API access returned 401. The executor and regression-writing
+exercises were Accepted through the deployed HTTPS browser runtime. No reboot
+was performed for this static-assets-only release; earlier reboot evidence
 remains recorded above.
