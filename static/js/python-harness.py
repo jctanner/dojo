@@ -30,7 +30,10 @@ async def dojo_grade_json(payload_json):
                 namespace = {'__name__': '__dojo_exercise__'}
                 exec(compile(source, 'exercise.py', 'exec'), namespace)
                 solve = namespace.get('solve')
-                assert inspect.iscoroutinefunction(solve), 'Define async def solve with the signature shown in the starter.'
+                if payload.get('format') == 'python':
+                    assert callable(solve) and not inspect.iscoroutinefunction(solve), 'Define def solve with the signature shown in the starter.'
+                else:
+                    assert inspect.iscoroutinefunction(solve), 'Define async def solve with the signature shown in the starter.'
                 checks = {}
                 exec(compile(payload['checker'], 'checks.py', 'exec'), checks)
                 value = await asyncio.wait_for(checks['check'](solve, test['case']), timeout=1.5)
@@ -61,7 +64,7 @@ async def dojo_grade_json(payload_json):
             value = '[Result exceeds display limit]'
         elapsed = round((time.monotonic() - start) * 1000)
         results.append({'name': test['name'], 'verdict': verdict, 'detail': detail,
-            'run': {'kind': 'python-asyncio', 'ok': error is None, 'error': error,
+            'run': {'kind': payload.get('format', 'python-asyncio'), 'ok': error is None, 'error': error,
                     'result': value, 'stdout': output.getvalue(),
                     'stats': {'wallClock': elapsed, 'agents': 0, 'tokens': 0, 'peakConcurrency': 0, 'agentTime': 0},
                     'trace': {'agents': [], 'logs': [], 'phases': [], 'warnings': []}}})

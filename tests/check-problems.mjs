@@ -12,7 +12,7 @@ for (const slug of SLUGS) {
   const problem = await loadProblem(slug);
   for (const kind of ['solution', 'starter']) {
     const src = await readFile(new URL(`${slug}/${kind}.${problem.sourceExtension || 'workflow.js'}`, root), 'utf8');
-    const { verdict, results } = await (problem.format === 'go' ? judgeGoLocal(problem, src) : problem.format === 'python-asyncio' ? judgePythonLocal(problem, src) : judge(problem, src));
+    const { verdict, results } = await (problem.format === 'go' ? judgeGoLocal(problem, src) : ['python', 'python-asyncio'].includes(problem.format) ? judgePythonLocal(problem, src) : judge(problem, src));
     const ok = kind === 'solution' ? verdict === 'Accepted' : verdict !== 'Accepted';
     const first = results.find(r => r.verdict !== 'Accepted') || results[0];
     const stats = first.run.stats;

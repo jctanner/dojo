@@ -10,7 +10,7 @@ export async function executePython(problem, source, mode, onStatus = () => {}) 
     const response = await fetch('js/python-harness.py');
     if (!response.ok) throw new Error('Could not load the Python test harness.');
     const harness = await response.text();
-    const payload = { source, checker: problem.pythonCheck, tests: mode === 'run' ? problem.tests.slice(0, 1) : problem.tests };
+    const payload = { format: problem.format || 'python-asyncio', source, checker: problem.pythonCheck, tests: mode === 'run' ? problem.tests.slice(0, 1) : problem.tests };
     return await new Promise(resolve => {
       let finished = false;
       const finish = result => { if (!finished) { finished = true; resolve(result); } };

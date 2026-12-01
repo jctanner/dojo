@@ -202,7 +202,7 @@ function renderResult(out, selectedCase, reference) {
   const ref = reference && reference[selectedCase];
   const over = r.limit != null && s.wallClock > r.limit;
   const err = run.error;
-  if (run.kind === 'python-asyncio' || run.kind === 'go') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>${run.kind === 'go' ? 'Go behavior checks · browser interpreter' : 'Python asyncio tests · deterministic model/tool fixtures'}</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This test passes.</p>'}${run.result != null ? `<b>Result</b><pre>${esc(show(run.result))}</pre>` : ''}${run.stdout ? `<b>Output</b><pre>${esc(run.stdout)}</pre>` : ''}`;
+  if (['python', 'python-asyncio', 'go'].includes(run.kind)) return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>${run.kind === 'go' ? 'Go behavior checks · browser interpreter' : run.kind === 'python' ? 'Python behavior checks · design patterns' : 'Python asyncio tests · deterministic model/tool fixtures'}</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This test passes.</p>'}${run.result != null ? `<b>Result</b><pre>${esc(show(run.result))}</pre>` : ''}${run.stdout ? `<b>Output</b><pre>${esc(run.stdout)}</pre>` : ''}`;
   if (run.kind === 'markov-yaml') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>YAML authoring checks — no workflow execution.</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This requirement passes.</p>'}${run.ok ? `<b>Document</b><pre>${esc(show(run.result))}</pre>` : ''}`;
   return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}
     ${r.verdict !== out.verdict ? `<div><b>${esc(r.name)}</b>: <span class="${r.verdict === 'Accepted' ? 'st-done' : 'st-failed'}">${esc(r.verdict)}</span></div>` : ''}
@@ -241,7 +241,7 @@ function mountConsole(host, editor, format = 'workflow') {
       return;
     }
     if (!out) {
-      body.innerHTML = `<div class="empty">${format === 'go' ? 'Run your Go against the behavior checks. The first run loads the browser interpreter.' : format === 'python-asyncio' ? 'Run your Python against the async fixtures. The first run loads the browser runtime.' : format === 'markov-yaml' ? 'Check your YAML against the lesson requirements.' : 'Run your workflow to see results.'} <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks the example; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> submits.</div>`;
+      body.innerHTML = `<div class="empty">${format === 'go' ? 'Run your Go against the behavior checks. The first run loads the browser interpreter.' : format === 'python' ? 'Run your Python against the behavior checks. The first run loads the browser runtime.' : format === 'python-asyncio' ? 'Run your Python against the async fixtures. The first run loads the browser runtime.' : format === 'markov-yaml' ? 'Check your YAML against the lesson requirements.' : 'Run your workflow to see results.'} <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks the example; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> submits.</div>`;
       return;
     }
     if (out.error) {
@@ -382,7 +382,7 @@ async function renderProblem(slug, inCourse = false) {
   if (idx < 0) return renderNotFound();
   const p = all[idx];
   const isMarkov = p.format === 'markov-yaml';
-  const isPython = p.format === 'python-asyncio';
+  const isPython = ['python', 'python-asyncio'].includes(p.format);
   const isGo = p.format === 'go';
   const starter = await source(slug, 'starter');
   const saved = store.get(`code:${slug}`, null);
@@ -394,7 +394,7 @@ async function renderProblem(slug, inCourse = false) {
     </section>
     <div class="gutter"></div>
     <section class="pane right">
-      <div class="toolbar"><span class="file">${isGo ? 'exercise.go' : isPython ? 'agent.py' : isMarkov ? 'workflow.yaml' : problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
+      <div class="toolbar"><span class="file">${isGo ? 'exercise.go' : p.format === 'python' ? 'exercise.py' : isPython ? 'agent.py' : isMarkov ? 'workflow.yaml' : problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
         <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> run</span>
         <button class="btn" data-act="reset" title="Restore the starter script">Reset</button>
         ${LIVE_BUTTONS}
@@ -421,7 +421,7 @@ async function renderProblem(slug, inCourse = false) {
     return `<li><b>${isMarkov ? `Requirement ${i + 1}` : i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
   }).join('');
   const views = {
-    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isGo ? (problemMeta(slug).topic === 'markov-core' ? 'Markov Core' : 'Go') : isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
+    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isGo ? (problemMeta(slug).topic === 'markov-core' ? 'Markov Core' : 'Go') : p.format === 'python' ? 'Software Design' : isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
       <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category === 'Debug' ? 'Debug' : 'Build'}</span>
         ${solved().has(slug) ? '<span class="st-done">✓ Solved</span>' : ''}
         <div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>

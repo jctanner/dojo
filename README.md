@@ -18,6 +18,9 @@ browser interpreter provides practice; native Go validation checks the fixtures.
 [Markov Core Development](docs/markov-core-course.md) follows with eight Go
 exercises and a downloadable native repository lab that implements, registers,
 and tests a real `text_join` primitive, including checkpoint/resume behavior.
+[Design Patterns Without the Jargon](docs/design-patterns-course.md) adds ten
+readings and fourteen plain-Python exercises explaining common patterns, their
+tradeoffs, and how star/diamond terminology differs across contexts.
 Existing exercise URLs, saved code, and completion history are preserved.
 
 Learn to create, run and debug Claude Code **workflow scripts**, the
