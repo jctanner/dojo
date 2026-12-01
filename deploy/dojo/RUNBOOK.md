@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `b2c88028b3f7e76488159b7310295746701f65a3`; release `/opt/dojo/releases/b2c8802`.
+- Current Dojo source: `a0ab72aed1cf554f4cd42b4ce5abc7aba5237481`; release `/opt/dojo/releases/a0ab72a`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -275,3 +275,33 @@ access returned 401. The first exercise and agent-loop capstone were both
 Accepted through the deployed HTTPS site's actual browser runtime. No new
 reboot was performed for this static-assets-only release; the preceding guest
 reboot and relay PTY evidence remains recorded above.
+
+## Go basics for Markov core development (2026-11-30)
+
+Source `a0ab72aed1cf554f4cd42b4ce5abc7aba5237481` adds seven readings and fourteen
+Go exercises, ending in a simplified context/executor/store capstone. Course:
+`https://dojo.tailcb82af.ts.net/#/courses/go-basics-markov`.
+The separate Markov core-development course has not yet been authored.
+See `docs/go-course.md` for curriculum, interpreter limits, and rebuild steps.
+
+Image ID `ba19cd18c86cb64fce841062b17e72eca7decb531c3854129c52a222373dcf4c`.
+Offline static-assets build from the original runtime image. Release `a0ab72a`
+was prewarmed and activated; `b2c8802` is retained for rollback. The browser
+interpreter is pinned Yaegi v0.16.1 built with Go 1.26.11; both its WASM artifact
+and matching JS support are served by Dojo, with checksums and licenses tracked.
+No server, credential, VM package, or networking changes were needed.
+
+Validation: full `npm test` passed, including native Go compilation/tests for
+all fourteen solutions and starters. Every solution passed and every starter
+failed in both native Go and browser Yaegi. Browser checks passed for Go syntax
+highlighting, saved solution/progress, reading completion, and desktop/mobile
+layouts. Privileged imports (os, net/http, syscall/js) were rejected; the opaque
+sandbox blocked parent access and API fetches. A blocked loop hit the parent
+deadline, and a subsequent submission succeeded.
+
+After activation, served HTML, app JS, runner, curriculum, fixture definitions,
+WASM binary, and Go support JS matched the tested files byte-for-byte. Health
+returned 200 and unauthenticated API access returned 401. Both the first Go
+exercise and capstone were Accepted through the deployed HTTPS browser runtime.
+No reboot was needed for this static-assets-only update; prior reboot evidence
+remains recorded above.
