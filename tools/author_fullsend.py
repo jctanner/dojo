@@ -7,7 +7,7 @@ import runpy
 import textwrap
 ROOT=Path(__file__).resolve().parents[1]
 PINS={'fullsend':'641476a47eee39320443a14dcc982ef543a5e862','agents':'2ffecbe510ccd51f4767018bb897b02a92b0ae77'}
-course=dict(id='fullsend-internals',topic='fullsend',title='Fullsend Internals: From Event to Forge Mutation',summary='Trace your day-job platform across fullsend and agents: routing, harness composition, runner/sandbox boundaries, contracts, validation, and debugging.',prerequisites=['go-basics-markov'],modules=[])
+course=dict(id='fullsend-internals',topic='fullsend',title='Fullsend Internals: From Event to Forge Mutation',summary='Explore the internals of fullsend and agents: routing, harness composition, runner/sandbox boundaries, contracts, validation, and debugging.',prerequisites=['go-basics-markov'],modules=[])
 problems=[];sets=[];sources=[]
 def resource(repo,path,title):
     sources.append(dict(repo=repo,path=path,commit=PINS[repo]))

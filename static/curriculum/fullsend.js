@@ -3,7 +3,7 @@ export const FULLSEND_COURSE = {
   "id": "fullsend-internals",
   "topic": "fullsend",
   "title": "Fullsend Internals: From Event to Forge Mutation",
-  "summary": "Trace your day-job platform across fullsend and agents: routing, harness composition, runner/sandbox boundaries, contracts, validation, and debugging.",
+  "summary": "Explore the internals of fullsend and agents: routing, harness composition, runner/sandbox boundaries, contracts, validation, and debugging.",
   "prerequisites": [
     "go-basics-markov"
   ],
@@ -397,7 +397,7 @@ export const FULLSEND_COURSE = {
           "id": "change-review",
           "kind": "design",
           "title": "Plan a small internals change and its regression",
-          "body": "Choose one narrow hypothetical change: a new code-result flag, a harness field with inheritance, or a pre-script skip condition. Do not modify your work repositories as part of this review. Specify the desired behavior, trace every producer/consumer, and identify the smallest native regression plus one integration check. Include a before/after example and a rollout/version-skew concern.",
+          "body": "Choose one narrow hypothetical change: a new code-result flag, a harness field with inheritance, or a pre-script skip condition. This review is a design exercise; no repository changes are required. Specify the desired behavior, trace every producer/consumer, and identify the smallest native regression plus one integration check. Include a before/after example and a rollout/version-skew concern.",
           "rubric": [
             "Name concrete files and functions in both repositories where relevant.",
             "Describe omitted, empty, false, and invalid values rather than only the happy path.",
