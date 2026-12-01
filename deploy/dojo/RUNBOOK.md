@@ -149,3 +149,47 @@ not inherit it. Never print tokens, password hashes, or application signing keys
 - CC Memory is unavailable here. Coordinator handoff must create a VM record
   with `hosted_on` m720q and a relationship to model-relay after validation.
 - Commit locally; push only with explicit OK.
+
+## Course UI release (2026-11-30)
+
+Deployment approval is standing authorization from jtanner. Push still requires
+explicit OK; credential entry remains human-only.
+
+The course UI source is `fc8e93ab5bf1dd16a3c3e7357d00e0df48a759b4`.
+It preserves server code, accounts, saved scripts, and solved problem IDs.
+The image is built offline from the original immutable runtime image above:
+
+```Dockerfile
+FROM 22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55
+COPY static /app/static
+LABEL org.opencontainers.image.revision=fc8e93ab5bf1dd16a3c3e7357d00e0df48a759b4
+```
+
+Use `podman build --pull=never --network=none` as dojo, tagging
+`localhost/dojo:fc8e93a`. This frontend-only build requires no firewall changes
+or package downloads. Image ID:
+`6c7dc34dc770fe96ec917d63d5a56e449830d6c14c1a9c0eb9ad08610bf560d2`.
+
+`activate-release.py RELEASE` runs as root on the guest, prewarms rootless UID
+mapping without networking, copies the prior Quadlet configuration without
+printing it, changes only the image reference, switches the release symlink,
+and restarts the service. A failed activation restores the previous release.
+It neither reads credential files nor creates/replaces tokens. Never use
+`install-runtime.sh` for an upgrade with existing credentials.
+
+The first course rollout exposed a slow rootless UID-mapping preparation;
+the activation helper now prewarms this before stopping the old service.
+Local curriculum/simulator tests and desktop/mobile browser checks passed,
+including completion, submissions, saved progress, old links, practice filters,
+and click-to-load video behavior using a test-only lecture fixture.
+
+Activation succeeded as release `fc8e93a-r2`; manifest digest
+`sha256:c4fba9b3d9f4942357e8e96af69afd3824779a4a4fb2118d9fbf9624470875a0`.
+The original `68a0ae5-claude2.1.333` release and image remain available for
+rollback. The first attempt hit its startup timeout and automatically restored
+that original release before the prewarmed retry succeeded.
+
+Post-deployment HTTPS health returned 200 and unauthenticated session access
+returned 401. The served HTML, app JS, learning JS, curriculum catalog, and CSS
+matched the tested source byte-for-byte. Container egress checks passed again.
+No account, progress, credential, relay VM, or host networking changes were made.
