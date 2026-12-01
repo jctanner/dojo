@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `f7eca8e2e475f70701db00812d5e54d5da74cc24`; release `/opt/dojo/releases/f7eca8e`.
+- Current Dojo source: `89a81a21196f58e6f6ac2e260fe2449b8f2c4540`; release `/opt/dojo/releases/89a81a2`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -231,3 +231,20 @@ Tailscale recovered automatically; HTTPS health returned 200. Post-reboot
 container tests allowed relay HTTPS and denied LAN/public/admin-port traffic.
 Interactive Claude PTY also passed after reboot using the persisted relay token;
 LAN app ports 443 and 8080 remained blocked.
+
+## Wider page layout
+
+Source `89a81a21196f58e6f6ac2e260fe2449b8f2c4540` makes catalog/practice/course
+overview pages full-width with 16-pixel side padding and document scrolling.
+Their scrollbar is at the viewport edge rather than inside a centered column.
+Desktop/mobile browser checks verified width, scrolling, no horizontal overflow,
+and scroll reset on navigation. The existing editor panes retain their own
+scrolling behavior. Course readings also use the available content width.
+
+Image ID: `bfce63cf818222ebd9167bc2da4067ebb5ebd7a98b38e8bc6e2a2082ce7a6cc8`.
+This is an offline static-assets update of the same pinned runtime; no server,
+state, token, or firewall changes are included.
+
+Release `89a81a2` activated successfully. Live CSS, app JS, and curriculum
+assets matched the tested files; HTTPS health returned 200. Previous release
+`f7eca8e` is retained for rollback.
