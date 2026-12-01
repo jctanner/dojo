@@ -1,3 +1,5 @@
+import { renderHome, renderCourse, renderPractice } from './learning.js';
+import { problemMeta } from '../curriculum/index.js';
 import { SLUGS, loadProblem } from '../problems/index.js';
 import { BOOK, READING } from '../problems/_book.js';
 import { fmtMs } from './judge.js';
@@ -15,20 +17,6 @@ async function getCatalog() {
   catalog ??= await Promise.all(SLUGS.map(loadProblem));
   return catalog;
 }
-// Tier 0 is numbered 0.1, 0.2, …; workflow problems keep 1, 2, ….
-function numberOf(all, p) {
-  const peers = all.filter(q => (q.tier ?? 1) === (p.tier ?? 1));
-  const n = peers.indexOf(p) + 1;
-  const tier = p.tier ?? 1;
-  return tier === 1 ? String(n) : `${tier}.${n}`;
-}
-
-const TIERS = [
-  { tier: 0, title: 'Tier 0 · JavaScript for Python developers', blurb: 'Plain scripts, no meta. One JavaScript habit per problem, each shown beside its Python equivalent.' },
-  { tier: 1, title: 'Tier 1 · Workflows', blurb: 'Real workflow scripts: meta, agent(), parallel(), pipeline(), schemas and budgets.' },
-  { tier: 2, title: 'Tier 2 · Production patterns', blurb: 'One pattern each, generalized from a real production pipeline: fail fast, failure ledgers, verify-don’t-trust, coverage gates, per-item drops, strict schemas, and the recovery lessons from migrating a Bash pipeline: freshness, write-once side effects, per-item deferral, evidence-based completion.' },
-];
-
 const sourceCache = {};
 async function source(slug, kind) {
   const key = `${slug}/${kind}`;
@@ -119,7 +107,8 @@ function splitters(root) {
     window.addEventListener('mouseup', up);
   });
   drag(gutter, e => {
-    const pct = Math.min(70, Math.max(22, (e.clientX / window.innerWidth) * 100));
+    const box = root.getBoundingClientRect();
+    const pct = Math.min(70, Math.max(22, ((e.clientX - box.left) / box.width) * 100));
     root.style.gridTemplateColumns = `${pct}% 6px 1fr`;
   });
   drag(hgutter, e => {
@@ -350,52 +339,6 @@ async function runForReal(con, name, source, args) {
 }
 
 // ------------------------------------------------------------ pages
-async function renderList() {
-  const all = await getCatalog();
-  const done = solved();
-  let filter = store.get('filter', 'All');
-  const count = d => all.filter(p => p.difficulty === d);
-  view.innerHTML = `<div class="list-page">
-    <div class="hero"><h1>Learn Claude Code workflows by solving them</h1>
-      <p>New to JavaScript? Start with <b>Tier 0</b>: ${all.filter(p => p.tier === 0).length} short problems on the JavaScript
-      that workflows actually use, each with its Python equivalent.</p>
-      <p>Each problem is a workflow script: <code>agent()</code>, <code>parallel()</code>, <code>pipeline()</code>, schemas, budgets.
-      Scripts run in a deterministic simulator with mocked agents and a virtual clock. Runs are free and instant, and every
-      one comes with a timeline. <b>Create</b> problems ask you to build a pattern. <b>Debug</b> problems hand you a broken workflow.</p></div>
-    <div class="stats-row">
-      <div class="stat"><b>${done.size}/${all.length}</b><span>solved</span></div>
-      ${['Easy', 'Medium', 'Hard'].map(d => `<div class="stat"><b class="diff-${d}">${count(d).filter(p => done.has(p.slug)).length}/${count(d).length}</b><span>${d}</span></div>`).join('')}
-    </div>
-    <div class="filters">${['All', 'JS', 'Create', 'Debug', 'Pattern', 'Unsolved'].map(f => `<button class="chip" data-filter="${f}">${f === 'JS' ? 'JS basics' : f === 'Pattern' ? 'Patterns' : f}</button>`).join('')}</div>
-    <table class="problems"><thead><tr><th></th><th>Title</th><th>Type</th><th>Concepts</th><th>Difficulty</th></tr></thead><tbody></tbody></table></div>`;
-  const draw = () => {
-    view.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('on', b.dataset.filter === filter));
-    const keep = p => filter === 'All' || p.category === filter || (filter === 'Unsolved' && !done.has(p.slug));
-    view.querySelector('tbody').innerHTML = TIERS.map(({ tier, title, blurb }) => {
-      const rows = all.filter(p => (p.tier ?? 1) === tier && keep(p));
-      if (!rows.length) return '';
-      const solvedHere = all.filter(p => (p.tier ?? 1) === tier && done.has(p.slug)).length;
-      const total = all.filter(p => (p.tier ?? 1) === tier).length;
-      return `<tr class="tier-row"><td colspan="5"><b>${esc(title)}</b> <span class="tier-count">${solvedHere}/${total}</span>
-        <div class="tier-blurb">${esc(blurb)}</div></td></tr>` + rows.map(p => `<tr>
-        <td class="status-dot">${done.has(p.slug) ? '✓' : ''}</td>
-        <td class="ptitle"><span class="num">${numberOf(all, p)}.</span><a href="#/p/${p.slug}">${esc(p.title)}</a></td>
-        <td><span class="cat cat-${p.category}">${p.category === 'JS' ? 'JS basics' : p.category}</span></td>
-        <td><div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></td>
-        <td class="diff-${p.difficulty}">${p.difficulty}</td></tr>`).join('');
-    }).join('');
-  };
-  view.querySelector('.filters').addEventListener('click', e => {
-    const b = e.target.closest('[data-filter]');
-    if (b) {
-      filter = b.dataset.filter;
-      store.set('filter', filter);
-      draw();
-    }
-  });
-  draw();
-}
-
 // The task in one sentence, then the first test as input -> expected output.
 function goalBox(p) {
   if (!p.goal) return '';
@@ -427,7 +370,7 @@ function bookBox(slug) {
     ${r.gap ? `<p class="book-gap">${code(r.gap)} ${esc(BOOK.newer)}</p>` : ''}</div>`;
 }
 
-async function renderProblem(slug) {
+async function renderProblem(slug, inCourse = false) {
   const all = await getCatalog();
   const idx = all.findIndex(p => p.slug === slug);
   if (idx < 0) return renderNotFound();
@@ -442,7 +385,7 @@ async function renderProblem(slug) {
     </section>
     <div class="gutter"></div>
     <section class="pane right">
-      <div class="toolbar"><span class="file">${(p.tier ?? 1) === 0 ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
+      <div class="toolbar"><span class="file">${problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
         <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> run</span>
         <button class="btn" data-act="reset" title="Restore the starter script">Reset</button>
         ${LIVE_BUTTONS}
@@ -469,8 +412,8 @@ async function renderProblem(slug) {
     return `<li><b>${i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
   }).join('');
   const views = {
-    desc: () => `<div class="desc"><h2>${numberOf(all, p)}. ${esc(p.title)}</h2>
-      <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category}</span>
+    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
+      <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category === 'Debug' ? 'Debug' : 'Build'}</span>
         ${solved().has(slug) ? '<span class="st-done">✓ Solved</span>' : ''}
         <div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>
       ${goalBox(p)}
@@ -481,8 +424,7 @@ async function renderProblem(slug) {
       <h3>Test cases</h3><ul>${tests}</ul>
       <div class="limits">Concurrency cap <b>${p.concurrency ?? 8}</b> · agent cap <b>${p.maxAgents ?? 200}</b>.
         <b>Run</b> executes the example; <b>Submit</b> runs every test.</div>
-      <p>${prev ? `<a href="#/p/${prev.slug}">← ${esc(prev.title)}</a>` : ''}
-         ${next ? `<a style="float:right" href="#/p/${next.slug}">${esc(next.title)} →</a>` : ''}</p></div>`,
+      ${!inCourse ? `<p>${prev ? `<a href="#/p/${prev.slug}">Previous: ${esc(prev.title)}</a>` : ''} ${next ? `<a href="#/p/${next.slug}">Next: ${esc(next.title)}</a>` : ''}</p>` : ''}</div>`,
     hints: () => p.hints.map((h, i) => `<details class="hint"><summary>Hint ${i + 1}</summary><div>${esc(h).replace(/`([^`]+)`/g, '<code>$1</code>')}</div></details>`).join(''),
     solution: () => `<div class="spoiler"><p>The reference solution is a spoiler.</p><button class="btn accent" data-act="reveal">Show solution</button></div>`,
     subs: () => {
@@ -527,6 +469,8 @@ async function renderProblem(slug) {
       if (res.ok && res.out.verdict === 'Accepted') {
         store.set('solved', [...solved().add(slug)]);
         updateProgress();
+        const currentLesson = document.querySelector('.lesson-outline [aria-current="step"] span');
+        if (currentLesson && !currentLesson.textContent.startsWith('✓ ')) currentLesson.prepend('✓ ');
       }
       if (root.querySelector('[data-ltab="subs"].on')) showLeft('subs');
     }
@@ -544,6 +488,7 @@ async function renderProblem(slug) {
     await sendPrompt(`I'm practising Claude Code workflow scripts in the Workflow Dojo, problem "${p.title}": ${oneLine(p.description).slice(0, 700)} My current script is at ${path}. ${con.summary()} Read my script and give me one concrete hint toward the fix. Do not write the full solution, and do not run anything.`);
   };
   revealLive(root);
+  if (problemMeta(slug).format === 'javascript') root.querySelector('[data-act="real"]')?.remove();
   keyHandler = e => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
@@ -786,7 +731,7 @@ return result                       // the workflow's return value</code></pre>
 }
 
 function renderNotFound() {
-  view.innerHTML = '<div class="list-page"><h1>Not found</h1><p><a href="#/">Back to problems</a></p></div>';
+  view.innerHTML = '<div class="list-page"><h1>Not found</h1><p><a href="#/">Back to Dojo</a></p></div>';
 }
 
 // ------------------------------------------------------------ router
@@ -796,15 +741,20 @@ window.addEventListener('keydown', e => keyHandler && keyHandler(e));
 async function route() {
   keyHandler = null;
   const hash = location.hash.replace(/^#/, '') || '/';
-  const nav = ['playground', 'learn', 'users', 'account'].find(n => hash.startsWith(`/${n}`)) || 'problems';
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === nav));
-  const m = /^\/p\/([\w-]+)/.exec(hash);
-  if (m) await renderProblem(m[1]);
+  const parts = hash.split('/').filter(Boolean);
+  const nav = parts[0] || 'home';
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === nav || (a.dataset.nav === 'courses' && nav === 'topics')));
+  if (nav === 'p' && parts.length === 2) await renderProblem(parts[1]);
   else if (nav === 'playground') renderPlayground();
   else if (nav === 'learn') renderLearn();
   else if (nav === 'users') await renderUsers(view);
   else if (nav === 'account') renderAccount(view);
-  else await renderList();
+  else if (nav === 'home') renderHome(view);
+  else if (nav === 'courses' && parts.length === 1) renderHome(view, true);
+  else if (nav === 'topics' && parts.length === 2) { if (!renderHome(view, true, parts[1])) renderNotFound(); }
+  else if (nav === 'practice' && parts.length <= 2) { if (!renderPractice(view, await getCatalog(), parts[1])) renderNotFound(); }
+  else if (nav === 'courses' && parts.length <= 3) { if (!await renderCourse(view, parts[1], parts[2], await getCatalog(), renderProblem)) renderNotFound(); }
+  else renderNotFound();
 }
 
 // Log in first when the server asks for it; then load this user's progress.

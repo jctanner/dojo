@@ -1,4 +1,12 @@
-# Workflow Dojo
+# Dojo
+
+Dojo organizes learning into topics, guided courses, and reusable practice sets.
+Start from Home, browse Courses, or practice individual exercises. Courses support
+reading, exercise, and click-to-load YouTube video lessons with explicit completion.
+See [curriculum authoring](docs/curriculum.md) to add topics, modules, or lectures.
+
+The initial courses teach JavaScript for Python developers and Claude workflows.
+Existing exercise URLs, saved code, and completion history are preserved.
 
 Learn to create, run and debug Claude Code **workflow scripts**, the
 JavaScript that the Workflow tool uses to orchestrate subagents
