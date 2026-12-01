@@ -3,7 +3,7 @@ import { MARKOV_COURSE, MARKOV_SETS } from './markov.js';
 export const TOPICS = [
   { id: 'markov', title: 'Markov', summary: 'Learn declarative YAML workflows: data, control flow, concurrency, and recovery.' },
   { id: 'javascript', title: 'JavaScript', summary: 'Build fluency in the language, one small exercise at a time.' },
-  { id: 'claude-workflows', title: 'Claude Workflows', summary: 'Orchestrate agents, debug execution, and build reliable workflows.' },
+  { id: 'claude-workflows', title: 'Claude Dynamic Workflows', summary: 'Orchestrate agents, debug execution, and build repeatable dynamic workflows.' },
 ];
 const jsModules = [
   { id: 'language', title: 'Functions and language essentials', problems: ['js-arrows', 'js-template-strings', 'js-truthiness', 'js-const-let', 'js-strings', 'js-nullish', 'js-positional-args', 'js-scope'] },
@@ -13,7 +13,7 @@ const jsModules = [
 const workflowModules = [
   { id: 'fundamentals', title: 'Workflow fundamentals', problems: ['hello-workflow', 'structured-output', 'fan-out', 'pipeline-not-barrier', 'expect-failures', 'adversarial-verify', 'loop-until-dry', 'spend-the-budget'] },
   { id: 'debugging', title: 'Debugging workflows', problems: ['wont-start', 'why-so-slow', 'lost-results', 'never-converges'] },
-  { id: 'reliability', title: 'Reliable production workflows', problems: ['p-validate-first', 'p-hard-stop', 'p-skip-done', 'p-failure-ledger', 'p-verify-dont-trust', 'p-shape-vs-sense', 'p-gate-on-coverage', 'p-drop-one', 'p-schemas-from-data'] },
+  { id: 'reliability', title: 'Repeatable production workflows', problems: ['p-validate-first', 'p-hard-stop', 'p-skip-done', 'p-failure-ledger', 'p-verify-dont-trust', 'p-shape-vs-sense', 'p-gate-on-coverage', 'p-drop-one', 'p-schemas-from-data'] },
   { id: 'recovery', title: 'Recovery and safe side effects', problems: ['p-stale-reuse', 'p-intent-first', 'p-defer-stale', 'p-real-completion'] },
 ];
 export const SETS = [...MARKOV_SETS,...jsModules.map(m => ({ ...m, id: `js-${m.id}`, topic: 'javascript' })),
@@ -25,10 +25,10 @@ export const COURSES = [MARKOV_COURSE,
     summary: 'Translate familiar Python habits into confident JavaScript. Practice functions, collections, errors, and promises.',
     prerequisites: [], modules: [{ id: 'welcome', title: 'Start here', lessons: [{ id: 'welcome', kind: 'reading', title: 'How to use this course',
       body: 'Each exercise focuses on one JavaScript habit and includes its Python equivalent. Read the goal, edit the starter, then Submit to check every test. Accepted exercises count toward course progress, including ones you solved before joining this course. Hints and reference solutions are available when you need them.' }] }, ...modules(jsModules)] },
-  { id: 'reliable-workflows', topic: 'claude-workflows', title: 'From Scripts to Reliable Workflows',
+  { id: 'reliable-workflows', topic: 'claude-workflows', title: 'From Scripts to Repeatable Dynamic Workflows',
     summary: 'Learn agent orchestration, diagnose broken scripts, and practice production and recovery patterns.',
     prerequisites: ['javascript-for-python'], modules: [{ id: 'welcome', title: 'Start here', lessons: [{ id: 'welcome', kind: 'reading', title: 'Practice before running for real',
-      body: 'These exercises run in a deterministic simulator: agents are mocked, time is virtual, and submissions do not call a model. Begin with fundamentals, then debug workflows and build reliability patterns. The optional live Claude console uses real model calls. JavaScript for Python Developers is recommended preparation, not a prerequisite lock.' }] }, ...modules(workflowModules)] },
+      body: 'These exercises run in a deterministic simulator: agents are mocked, time is virtual, and submissions do not call a model. Begin with fundamentals, then debug workflows and practice repeatable patterns. The optional live Claude console uses real model calls. JavaScript for Python Developers is recommended preparation, not a prerequisite lock.' }] }, ...modules(workflowModules)] },
 ];
 export const lessonsOf = course => course.modules.flatMap(module => module.lessons.map(lesson => ({ ...lesson, module: module.id })));
 export const lessonHref = (course, lesson) => `#/courses/${course.id}/${lesson.id}`;

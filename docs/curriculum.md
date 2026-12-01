@@ -14,7 +14,7 @@ solved progress depend on them.
 - Prerequisite course IDs are recommendations, not enrollment locks.
 
 The initial catalog includes JavaScript for Python Developers and From Scripts
-to Reliable Workflows. Every previous problem remains available in Practice.
+to Repeatable Dynamic Workflows. Every previous problem remains available in Practice.
 The previous `#/p/<slug>`, `#/learn`, and `#/playground` links still work.
 
 ## Adding a lecture

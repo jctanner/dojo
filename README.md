@@ -5,7 +5,7 @@ Start from Home, browse Courses, or practice individual exercises. Courses suppo
 reading, exercise, and click-to-load YouTube video lessons with explicit completion.
 See [curriculum authoring](docs/curriculum.md) to add topics, modules, or lectures.
 
-Courses teach JavaScript for Python developers, Claude workflows, and the
+Courses teach JavaScript for Python developers, Claude dynamic workflows, and the
 [Markov YAML language](docs/markov-course.md). The Markov course has twelve YAML
 authoring exercises and six guided readings; its checks do not execute commands.
 Existing exercise URLs, saved code, and completion history are preserved.
