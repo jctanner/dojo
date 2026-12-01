@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `2e940b025d98b9b9bb111e0b4072388457a5eb7c`; release `/opt/dojo/releases/2e940b0`.
+- Current Dojo source: `c911537595f13cc4e05a3d5c69c949182dd7e5a4`; release `/opt/dojo/releases/c911537`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -497,3 +497,17 @@ authoring sources agree. Full npm test passed. Static-only offline image
 `5a0e618fe1dd2c15f5d6963f60f3137f5be0d0b9bc938dd03b6a8f7186ec5eea`
 activated as `2e940b0`; rollback release is `c210134`. Served assets matched
 local hashes, HTTPS health returned 200, and protected API access returned 401.
+
+## Course program memberships (2026-12-01)
+
+Source `c911537595f13cc4e05a3d5c69c949182dd7e5a4` adds an Included in programs
+section to course overviews, linking required and elective memberships with
+explicit role labels. Electives remain excluded from completion percentages.
+Full npm test passed. Local and deployed browser checks covered elective-only
+Fullsend, shared design patterns, mixed required/elective asyncio, absent
+membership, link destinations, and desktop/mobile widths without account writes.
+
+Static-only offline image
+`c78d2cce9f30c0a0c42e686726e2bd01d6513560cc6817094c6281d94943c415`
+activated as `c911537`; rollback release is `2e940b0`. The served program module
+matched the tested source hash, and HTTPS health returned 200.
