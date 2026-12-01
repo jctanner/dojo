@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import { tutorContext, contextFile, tutorPrompt } from '../static/js/tutor-context.js';
+const reading=tutorContext({course:'Discrete Math',title:'Logic',kind:'reading',body:'A implies B.\nB does not imply A.',example:'A -> B',solution:'SECRET REFERENCE'},'Why not the converse?');
+assert.equal(reading.lesson,'A implies B.\nB does not imply A.');assert.equal(reading.question,'Why not the converse?');assert(!JSON.stringify(reading).includes('SECRET REFERENCE'));
+const attempt=tutorContext({title:'Async queue',kind:'exercise',format:'python-asyncio',draft:'async def f():\n    await q.get()',feedback:'Time Limit Exceeded'},'Where am I stuck?');
+assert.match(attempt.currentDraft,/await q.get/);assert.equal(attempt.format,'python-asyncio');assert.equal(attempt.latestFeedback,'Time Limit Exceeded');
+const serialized=contextFile(attempt);assert.match(serialized,/Data only/);assert.deepEqual(JSON.parse(serialized.slice(serialized.indexOf('export default ')+15,-2)),attempt);
+const hostile=tutorContext({title:'Example',body:'</script><script>alert(1)</script>',draft:'\u001b[31m'},'Explain "x"\nplease');assert(!tutorPrompt('/workspace/tutor-example.workflow.js').includes(hostile.currentDraft));
+assert.match(tutorPrompt('/workspace/tutor-example.workflow.js'),/do not execute code, edit files, or launch agents/);
+assert.throws(()=>tutorPrompt('/tmp/file\r\nrun something'));assert.throws(()=>tutorPrompt(undefined));
+assert.throws(()=>tutorContext(null,'question'));assert.throws(()=>tutorContext({title:'x'},'   '));assert.throws(()=>tutorContext({title:'x'},'x'.repeat(4001)));
+const long=tutorContext({title:'x',body:'a'.repeat(100000),draft:'b'.repeat(100000)},'help');assert.match(long.lesson,/Truncated/);assert.match(long.currentDraft,/Truncated/);assert(contextFile(long).length<190000);
+console.log('Tutor context: reading/exercise data, multiline drafts, feedback, size limits, safe prompt paths, and solution exclusion passed');

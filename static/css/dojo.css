@@ -354,3 +354,27 @@ table.users td.actions .btn + .btn { margin-left: 8px; }
 .course-shell.cpu-lesson { height:auto; align-items:start; }
 .cpu-lesson .lesson-content { overflow:visible; }
 .cpu-lesson .lesson-outline { overflow:visible; }
+
+/* Lesson tutor: dock beside the lesson on desktop, full width on small screens. */
+.lesson-title-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.lesson-title-row > div { min-width:0; }
+.lesson-title-row > button { flex:none; }
+.lesson-tutor { position:fixed; z-index:80; inset:50px 0 0 auto; width:520px; background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; padding:12px; box-shadow:-6px 0 20px #0004; }
+.lesson-tutor[hidden] { display:none; }
+.tutor-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.tutor-heading h2 { margin:0; font-size:20px; }
+.tutor-context { margin:6px 0; color:var(--accent); font-weight:600; overflow-wrap:anywhere; }
+.tutor-note { margin:0 0 10px; font-size:12px; color:var(--muted); }
+.tutor-form { flex:none; }
+.tutor-form label { display:block; margin-bottom:6px; }
+.tutor-question { width:100%; box-sizing:border-box; resize:vertical; max-height:160px; min-height:60px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:5px; padding:8px; font:inherit; }
+.tutor-suggestions { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.tutor-suggestions .btn { padding:4px 7px; font-size:12px; }
+.tutor-send-status { margin:6px 0; font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+.tutor-terminal { flex:1; min-height:150px; border:1px solid var(--line); margin-top:8px; }
+.tutor-terminal .live-bar { flex-wrap:wrap; gap:6px; padding:6px; }
+.tutor-terminal .live-status { flex-basis:50%; }
+@media(min-width:1400px) { body.tutor-open { padding-right:520px; } }
+@media(max-width:1399px) { .lesson-tutor { width:min(520px,100vw); } }
+@media(max-width:650px) { .lesson-tutor { inset:0; width:100%; padding:10px; } .tutor-note { font-size:11px; } .lesson-title-row { flex-wrap:wrap; } }
+@media(max-height:650px) { .lesson-tutor { overflow-y:auto; } .tutor-terminal { min-height:220px; } .tutor-note { display:none; } }

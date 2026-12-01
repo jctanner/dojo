@@ -1,4 +1,4 @@
-// The live Claude terminal: one shared server-side session, one xterm per page
+// The live Claude terminal: one server-side session per account, one xterm per page
 // that is moved between consoles as the route changes. Protocol (from
 // context-inspector): binary frames are PTY bytes; JSON text frames are
 // {type: 'exit'|'error'}; the client sends {type: 'input'|'resize'}.
@@ -12,6 +12,7 @@ const live = {
   el: null,
   lastOutput: 0,
   confirmed: false,
+  sending: false,
 };
 
 const $ = sel => live.el.querySelector(sel);
@@ -48,7 +49,7 @@ function setState(text, kind = 'idle') {
   $('.live-status').textContent = text;
   $('.live-dot').dataset.kind = kind;
   const running = live.session && live.ws && live.ws.readyState === WebSocket.OPEN;
-  $('[data-live="start"]').hidden = Boolean(running);
+  $('[data-live="start"]').hidden = Boolean(running) || !live.status || !live.status.available;
   $('[data-live="stop"]').hidden = !live.session;
   $('.live-model').disabled = Boolean(live.session);
 }
@@ -113,7 +114,7 @@ function renderStatus() {
   const select = $('.live-model');
   if (!s) {
     off.hidden = false;
-    off.innerHTML = 'Live Claude needs the dojo server (<code>python -m dojo</code>). This page is being served statically.';
+    off.textContent = 'Claude is not reachable. Sign in to Dojo, then try opening Ask Claude again.';
     $('[data-live="start"]').hidden = true;
     return;
   }
@@ -166,6 +167,9 @@ function connect(session) {
 }
 
 async function start() {
+  if (!live.term) throw new Error('The terminal failed to load. Reload the page and try again.');
+  if (!live.status) await liveStatus();
+  if (!live.status?.available) throw new Error(live.status?.reason || 'Claude is unavailable. Reopen Ask Claude to retry.');
   const model = $('.live-model').value || undefined;
   setState('Starting Claude…', 'busy');
   const session = await api('POST', 'api/sessions', { model });
@@ -198,6 +202,7 @@ async function ensureRunning() {
   const fresh = !(live.status && live.status.active);
   await start();
   for (let i = 0; i < 50 && !(live.ws && live.ws.readyState === WebSocket.OPEN); i++) await sleep(100);
+  if (!live.ws || live.ws.readyState !== WebSocket.OPEN) throw new Error('Could not connect to Claude. Reopen Ask Claude and retry.');
   return fresh;
 }
 
@@ -223,12 +228,19 @@ export function selectedModel() {
 
 // Type a single-line prompt into Claude and submit it.
 export async function sendPrompt(text) {
-  const fresh = await ensureRunning();
-  await settle(fresh ? 20000 : 3000);
-  send({ type: 'input', data: text.replace(/\s*\n\s*/g, ' ') });
-  await sleep(250);
-  send({ type: 'input', data: '\r' });
-  live.term && live.term.focus();
+  if (live.sending) throw new Error('Another message is being sent. Wait a moment and retry.');
+  live.sending = true;
+  try {
+    const fresh = await ensureRunning();
+    await settle(fresh ? 20000 : 3000);
+    if (!live.ws || live.ws.readyState !== WebSocket.OPEN) throw new Error('Claude disconnected before the question was sent. Try again.');
+    // Context goes in a data file. Never type pasted control sequences into the PTY.
+    send({ type: 'input', data: text.replace(/\s*\n\s*/g, ' ').replace(/[\x00-\x1f\x7f]/g, '') });
+    await sleep(250);
+    if (!live.ws || live.ws.readyState !== WebSocket.OPEN) throw new Error('Claude disconnected while sending. Check the terminal before retrying.');
+    send({ type: 'input', data: '\r' });
+    live.term && live.term.focus();
+  } finally { live.sending = false; }
 }
 
 export async function saveScript(name, source) {

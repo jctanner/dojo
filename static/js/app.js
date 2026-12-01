@@ -1,3 +1,4 @@
+import { setTutorContext, openTutor } from './tutor.js';
 import { executeGo } from './go-runner.js';
 import { executePython } from './python-runner.js';
 import { renderHome, renderCourse, renderPractice } from './learning.js';
@@ -324,7 +325,7 @@ const CONSOLE_HTML = `<div class="console">
   <span class="spacer"></span><button data-tab="claude">Claude ▸</button></div>
   <div class="pane-body"></div><div class="live-host" hidden></div></div>`;
 
-const LIVE_BUTTONS = `<button class="btn live-btn" data-act="ask" hidden title="Ask the live Claude shell for a hint">Ask Claude</button>
+const LIVE_BUTTONS = `<button class="btn tutor-btn" data-act="ask" aria-controls="lesson-tutor" aria-expanded="false" title="Ask Claude about this exercise and your current code">Ask Claude</button>
   <button class="btn live-btn" data-act="real" hidden title="Run this script with the real Workflow tool">Run for real</button>`;
 
 // Show the live buttons only when the dojo server (not a static host) is serving us.
@@ -409,6 +410,10 @@ async function renderProblem(slug, inCourse = false) {
   splitters(root);
   const editor = makeEditor(root.querySelector('.editor-wrap'), saved ?? starter, v => store.set(`code:${slug}`, v), isGo ? 'text/x-go' : isPython ? 'python' : isMarkov ? 'yaml' : 'javascript');
   const con = mountConsole(root.querySelector('.console'), editor, p.format);
+  let tutorFeedback = '';
+  root.tutorSnapshot = () => ({title:p.title, kind:'exercise', format:p.format || problemMeta(slug).format,
+    exercise:oneLine(p.description), draft:editor.get(), feedback:tutorFeedback});
+  if (!inCourse) setTutorContext({key:`exercise:${slug}`,title:p.title,snapshot:root.tutorSnapshot});
   const left = root.querySelector('.left .pane-body');
   const prev = all[idx - 1];
   const next = all[idx + 1];
@@ -477,6 +482,7 @@ async function renderProblem(slug, inCourse = false) {
       : await execute({ kind: 'judge', slug, source: editor.get(), mode, reference });
     buttons.forEach(b => (b.disabled = false));
     con.show(res);
+    tutorFeedback = res.ok ? JSON.stringify({verdict:res.out.verdict,tests:(res.out.results || []).slice(0,10).map(r=>({name:r.name,verdict:r.verdict,detail:r.detail,error:r.run?.error?.message}))}) : String(res.error || 'Execution failed');
     if (mode === 'submit') {
       const first = res.ok && res.out.results.find(r => r.verdict !== 'Accepted') || (res.ok && res.out.results[0]);
       const subs = store.get(`subs:${slug}`, []);
@@ -496,16 +502,11 @@ async function renderProblem(slug, inCourse = false) {
     if (act === 'run' || act === 'submit') go(act);
     if (act === 'reset' && confirm('Replace your code with the starter script?')) editor.set(starter);
     if (act === 'real') runForReal(con, slug, editor.get(), p.tests[0].args).catch(err => alert(err.message));
-    if (act === 'ask') askClaude().catch(err => alert(err.message));
+    if (act === 'ask') openTutor();
   });
-  const askClaude = async () => {
-    con.showClaude();
-    const { path } = await saveScript(slug, editor.get());
-    await sendPrompt(`I'm practising Claude Code workflow scripts in the Workflow Dojo, problem "${p.title}": ${oneLine(p.description).slice(0, 700)} My current script is at ${path}. ${con.summary()} Read my script and give me one concrete hint toward the fix. Do not write the full solution, and do not run anything.`);
-  };
   if (!isMarkov && !isPython && !isGo) revealLive(root);
   if (isMarkov || isPython || isGo) {
-    root.querySelectorAll('.live-btn, [data-tab="claude"], [data-tab="timeline"], [data-tab="agents"], [data-tab="logs"]').forEach(el => { el.hidden = true; });
+    root.querySelectorAll('[data-act="real"], [data-tab="claude"], [data-tab="timeline"], [data-tab="agents"], [data-tab="logs"]').forEach(el => { el.hidden = true; });
   }
   if (problemMeta(slug).format === 'javascript') root.querySelector('[data-act="real"]')?.remove();
   keyHandler = e => {
@@ -735,9 +736,9 @@ return result                       // the workflow's return value</code></pre>
 
   <h2>Running it for real here</h2>
   <ul>
-    <li>Open the <b>Claude ▸</b> tab in any console to use the live Claude Code shell. It is one shared session behind Model Relay.</li>
+    <li>Open the <b>Claude ▸</b> tab in any console to use the live Claude Code shell. Each account has its own session through Model Relay.</li>
     <li><b>Run for real</b> saves your script into the shell's workspace and asks Claude to run it with the Workflow tool. These agents are real and cost tokens.</li>
-    <li><b>Ask Claude</b> sends the problem, your script's path and the latest verdict, and asks for one hint.</li>
+    <li><b>Ask Claude</b> is available on every lesson and exercise. Ask your own question; the tutor receives the current reading, your draft, and the latest exercise feedback.</li>
     <li>In the shell, <code>/workflows</code> shows live progress, and saying "use a small workflow, 5 agents max" bounds the size.</li>
   </ul>
 
@@ -758,6 +759,7 @@ let keyHandler = null;
 window.addEventListener('keydown', e => keyHandler && keyHandler(e));
 
 async function route() {
+  setTutorContext(null);
   keyHandler = null;
   window.scrollTo(0, 0);
   const hash = location.hash.replace(/^#/, '') || '/';
