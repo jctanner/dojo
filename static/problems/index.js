@@ -1,3 +1,4 @@
+import { FULLSEND_PROBLEMS } from './_fullsend.js';
 import { FOUNDATION_PROBLEMS } from './_foundations.js';
 import { PATTERN_PROBLEMS } from './_patterns.js';
 import { CORE_PROBLEMS } from './_core.js';
@@ -7,6 +8,7 @@ import { MARKOV_PROBLEMS } from './_markov.js';
 // Problem catalog, in display order. Each directory holds problem.js plus
 // starter.workflow.js and solution.workflow.js (plain text, loaded on demand).
 export const SLUGS = [
+  ...FULLSEND_PROBLEMS.map(p => p.slug),
   ...FOUNDATION_PROBLEMS.map(p => p.slug),
   ...PATTERN_PROBLEMS.map(p => p.slug),
   ...CORE_PROBLEMS.map(p => p.slug),

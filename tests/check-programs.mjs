@@ -19,7 +19,7 @@ for (const program of PROGRAMS) {
   assert.equal(new Set(program.electives).size, program.electives.length);
   for (const id of [...program.courses, ...program.electives]) assert(COURSES.some(c => c.id === id), id);
   for (const id of program.electives) assert(!program.courses.includes(id));
-  for (const id of program.courses) coverage.add(id);
+  for (const id of [...program.courses, ...program.electives]) coverage.add(id);
   assert.equal(new Set(program.capstone.criteria.map(c => c.id)).size, program.capstone.criteria.length);
   assert(program.capstone.criteria.length >= 3);
 
@@ -72,7 +72,7 @@ for (const program of PROGRAMS) {
   assert(progress.percent < 100 && !progress.complete && progress.capstoneReviewed);
   assert.equal(progress.next.href, `#/courses/${program.courses[0]}/${first.id}`);
 }
-assert.deepEqual(coverage, new Set(COURSES.map(c => c.id)), 'Every course has a required home in at least one program');
+assert.deepEqual(coverage, new Set(COURSES.map(c => c.id)), 'Every course is discoverable as a required course or elective in at least one program');
 
 reset();
 completeCourse('discrete-math');

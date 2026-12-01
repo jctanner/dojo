@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 1030" role="img" aria-labelledby="title desc">
+<title id="title">Fullsend: selected code-run execution path</title>
+<desc id="desc">A source-pinned teaching map distinguishes platform routing, runner phases, sandbox execution, and forge publication. Skips and failed validation stop before publication. Agent failure can still permit post-script reporting without making the run successful.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#e8a33d"/></marker></defs>
+<rect width="1160" height="1030" fill="#161412"/>
+<g font-family="system-ui,sans-serif" fill="#ece6dd">
+<text x="36" y="48" font-size="28" font-weight="700">Fullsend: follow the boundaries</text>
+<text x="36" y="79" font-size="15" fill="#a39a8e">Selected code-run path • teaching map, not every runtime/error branch</text>
+<rect x="30" y="110" width="1100" height="165" rx="10" fill="#242b36" stroke="#6ea8fe"/>
+<text x="50" y="140" font-size="17" font-weight="700">PLATFORM — fullsend</text>
+<text x="50" y="170" font-size="16">Forge event → route / authorization / trigger selection → execution reference</text>
+<text x="50" y="200" font-size="15">GitHub built-in stages have workflow routing; custom harness dispatch is a separate route.</text>
+<text x="50" y="229" font-size="15">Resolve the harness: base layers + conditional settings + runtime configuration.</text>
+<text x="50" y="252" font-size="14" fill="#a39a8e">Source: harnessdispatch/core.go, project.go; harness/compose.go; reusable-dispatch.yml</text>
+<path d="M560 276 V308" stroke="#e8a33d" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="30" y="320" width="740" height="130" rx="10" fill="#263229" stroke="#4cc38a"/>
+<text x="50" y="350" font-size="17" font-weight="700">RUNNER — orchestrated by fullsend, script supplied by agents</text>
+<text x="50" y="380" font-size="16">Pre-script: validate inputs, prepare work, possibly request a skip.</text>
+<text x="50" y="409" font-size="15">File contract: FULLSEND_PRESCRIPT_OUTPUT → prescript.ParseFile</text>
+<text x="50" y="433" font-size="14" fill="#a39a8e">Exit-code arbitration and output relay are additional platform checks.</text>
+<path d="M772 385 H820" stroke="#e8a33d" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="840" y="380" font-size="16">Skip or error</text><text x="840" y="405" font-size="14" fill="#a39a8e">No sandbox launch</text>
+<path d="M400 452 V488" stroke="#e8a33d" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="30" y="500" width="740" height="140" rx="10" fill="#352c1f" stroke="#e8a33d"/>
+<text x="50" y="530" font-size="17" font-weight="700">SANDBOX — runtime adapter + agent prompt and skills</text>
+<text x="50" y="560" font-size="16">Read context → edit local checkout → test / local commit → result JSON</text>
+<text x="50" y="589" font-size="15">Local edits are not a remote push. The runtime is not the sandbox policy.</text>
+<text x="50" y="617" font-size="14" fill="#a39a8e">Source: runtime.Runtime; agents/code.md; harness/code.yaml</text>
+<path d="M400 642 V678" stroke="#e8a33d" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="30" y="690" width="740" height="100" rx="10" fill="#263229" stroke="#4cc38a"/>
+<text x="50" y="720" font-size="17" font-weight="700">RUNNER — validate output and repository state</text>
+<text x="50" y="750" font-size="16">Schema + configured validation script → feedback / bounded iteration</text>
+<text x="50" y="775" font-size="14" fill="#a39a8e">A failed validation gate blocks post-script execution.</text>
+<path d="M772 738 H825 V565 H775" stroke="#e8a33d" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="845" y="640" font-size="15">Repair path</text><text x="845" y="663" font-size="14" fill="#a39a8e">when allowed</text>
+<path d="M400 792 V828" stroke="#e8a33d" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="30" y="840" width="1100" height="145" rx="10" fill="#263229" stroke="#4cc38a"/>
+<text x="50" y="870" font-size="17" font-weight="700">RUNNER → FORGE — gated publication / reporting</text>
+<text x="50" y="900" font-size="16">Post-script: authoritative checks → push branch / create PR or MR / report no work</text>
+<text x="50" y="930" font-size="15">A failed agent may still get post-script reporting if the platform gate permits it; the run still fails.</text>
+<text x="50" y="958" font-size="14" fill="#a39a8e">Source: run.go postScriptGate; agents/scripts/post-code.src.sh (generated .sh is executed)</text>
+<text x="36" y="1014" font-size="13" fill="#a39a8e">Versions and pinned file links: sources.json and the course readings. No live services are invoked by the browser exercises.</text>
+</g></svg>

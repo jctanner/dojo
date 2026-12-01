@@ -1,0 +1,143 @@
+{
+  "pins": {
+    "fullsend": "641476a47eee39320443a14dcc982ef543a5e862",
+    "agents": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+  },
+  "files": [
+    {
+      "repo": "fullsend",
+      "path": "README.md",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "agents",
+      "path": "README.md",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "agents",
+      "path": "harness/code.yaml",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/cli/run.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harnessdispatch/core.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harnessdispatch/project.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": ".github/workflows/reusable-dispatch.yml",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harness/compose.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harness/forge.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "docs/contributing/harness-composition.md",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harness/compose_test.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/runtime/runtime.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harness/privilege.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "docs/normative/authorization/v2/README.md",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "agents",
+      "path": "scripts/pre-code.src.sh",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "agents",
+      "path": "scripts/lib/prescript-output.lib.sh",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/prescript/prescript.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "docs/normative/prescript-output/v1/README.md",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "agents",
+      "path": "schemas/code-result.schema.json",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "agents",
+      "path": "scripts/validate-code-output.src.sh",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "agents",
+      "path": "scripts/post-code.src.sh",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "agents",
+      "path": "scripts/post-code-test.sh",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harnessdispatch/eligibility.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/harnessdispatch/eligibility_test.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    },
+    {
+      "repo": "agents",
+      "path": "eval/README.md",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "agents",
+      "path": "Makefile",
+      "commit": "2ffecbe510ccd51f4767018bb897b02a92b0ae77"
+    },
+    {
+      "repo": "fullsend",
+      "path": "internal/prescript/prescript_test.go",
+      "commit": "641476a47eee39320443a14dcc982ef543a5e862"
+    }
+  ]
+}

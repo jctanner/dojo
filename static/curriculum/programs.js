@@ -23,7 +23,7 @@ export const PROGRAMS = [
     summary: 'Build repeatable agent workflows with explicit task ownership, recovery, and evaluation.',
     outcomes: ['Coordinate async tools and streams.', 'Implement and debug Claude Dynamic Workflows.', 'Evaluate failure handling and task completion with deterministic fixtures.'],
     courses: ['python-asyncio-agents', 'javascript-for-python', 'reliable-workflows', 'design-patterns'],
-    electives: ['concurrency-correctness', 'distributed-systems', 'markov-language'],
+    electives: ['concurrency-correctness', 'distributed-systems', 'markov-language', 'fullsend-internals'],
     capstone: { title: 'Build a recoverable agent worker',
       brief: 'Build a bounded worker that performs a multi-step task through injected tool functions. Support cancellation, checkpoints, and replay. Use mocked tools for repeatable tests, then explain what would change for real model and external-service calls.',
       criteria: [

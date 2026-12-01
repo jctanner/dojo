@@ -4,7 +4,8 @@
 Foundations, Agent Engineering, Distributed Systems Engineering, Markov Core
 Developer, and ML Systems Foundations. Each has an ordered required-course list,
 optional electives, outcomes, and a capstone brief with a self-review checklist.
-All current courses belong to at least one required sequence.
+Courses can be required or elective. Fullsend Internals is an Agent Engineering
+elective and does not change existing completion denominators.
 
 Progress is derived from the existing per-user store, never copied into a second
 transcript. Accepted problem slugs and manual lesson completion flags retain

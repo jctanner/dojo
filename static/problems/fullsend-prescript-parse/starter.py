@@ -1,0 +1,3 @@
+def solve(data):
+    # data is ASCII file content under 64 KiB. Ignore blank/comment lines after trimming whitespace. Other lines must be key=value, split at the first =; trim key/value. Keys match [A-Za-z_][A-Za-z0-9_-]*. Reject heredoc key<<..., miscased reserved keys skipped/reason, and interior value controls below 32 or equal to 127. Later assignments win. Final skipped must be true/false if present. Return {status:"ok",skipped:boolean,reason:string,outputs:dict}, or only {status:"error"}. Missing skipped means false; missing reason means empty string. File absence/size/I/O are outside this browser model.
+    raise NotImplementedError("Trace the contract, then implement it")
