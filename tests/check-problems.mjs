@@ -1,3 +1,4 @@
+import { judgePythonLocal } from './python-local.mjs';
 // Every reference solution must be Accepted; every starter must not be.
 import { readFile } from 'node:fs/promises';
 import { judge } from '../static/js/judge.js';
@@ -10,7 +11,7 @@ for (const slug of SLUGS) {
   const problem = await loadProblem(slug);
   for (const kind of ['solution', 'starter']) {
     const src = await readFile(new URL(`${slug}/${kind}.${problem.sourceExtension || 'workflow.js'}`, root), 'utf8');
-    const { verdict, results } = await judge(problem, src);
+    const { verdict, results } = await (problem.format === 'python-asyncio' ? judgePythonLocal(problem, src) : judge(problem, src));
     const ok = kind === 'solution' ? verdict === 'Accepted' : verdict !== 'Accepted';
     const first = results.find(r => r.verdict !== 'Accepted') || results[0];
     const stats = first.run.stats;

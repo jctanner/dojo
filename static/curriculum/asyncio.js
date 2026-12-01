@@ -1,0 +1,42 @@
+const docs = 'https://docs.python.org/3.12/library/';
+const exercise = problem => ({ id: problem, kind: 'exercise', problem });
+const reading = (id,title,body,file,code) => ({ id,kind:'reading',title,body,code,resources:[{title:'Python asyncio documentation',url:docs+file}] });
+export const ASYNCIO_SETS = [
+ {id:'asyncio-foundations',topic:'python',title:'Coroutines and background tasks',problems:['asyncio-await','asyncio-task']},
+ {id:'asyncio-tools',topic:'python',title:'Concurrent and bounded tools',problems:['asyncio-gather','asyncio-semaphore']},
+ {id:'asyncio-streams',topic:'python',title:'Agent streams and job queues',problems:['asyncio-stream','asyncio-queue']},
+ {id:'asyncio-lifecycle',topic:'python',title:'Deadlines, cancellation, and task groups',problems:['asyncio-timeout','asyncio-cancel','asyncio-taskgroup']},
+ {id:'asyncio-state',topic:'python',title:'Shared state and retry budgets',problems:['asyncio-lock','asyncio-retry']},
+ {id:'asyncio-agent',topic:'python',title:'A bounded agent loop',problems:['asyncio-agent-loop']},
+];
+export const ASYNCIO_COURSE = {
+ id:'python-asyncio-agents',topic:'python',title:'Python asyncio for Agent Builders',prerequisites:[],
+ summary:'Build the async foundation for agents: model calls, concurrent tools, event streams, cancellation, and a bounded agent loop. Twelve runnable Python exercises.',
+ modules:[
+  {id:'foundations',title:'1. Coroutines before agents',lessons:[
+   reading('orientation','From a Python function to an async agent',
+    'Start here if you know Python functions, lists, dictionaries, and exceptions. You do not need the JavaScript or Markov courses. An agent often waits on model responses, tools, and user input. asyncio lets independent work make progress during those waits; it does not make CPU-heavy Python work magically parallel.\n\nAn async def defines a coroutine function. Calling it creates a coroutine object. Awaiting that object runs it and gives you its result. asyncio.create_task schedules a coroutine so it can progress while you await something else. Keep ownership of those tasks and finish or cancel them.\n\nEach exercise asks you to implement async def solve. Dojo supplies model/tool fixtures and awaits solve inside an existing event loop, so do not call asyncio.run here. In a normal Python script, asyncio.run(main()) is the usual top-level entry point.\n\nExercises run real CPython and asyncio in your browser using a pinned Pyodide runtime. The first Run downloads that runtime. Model and tool calls are deterministic fixtures: no API keys or model charges. Python execution is isolated from the Dojo app; saved code and progress still use your account. These are learning exercises, not a production agent framework.',
+    'asyncio-task.html', 'async def solve(model, prompt):\n    answer = await model(prompt)\n    return answer'),
+   ...ASYNCIO_SETS[0].problems.map(exercise)]},
+  {id:'tools',title:'2. Coordinate tool calls',lessons:[
+   reading('concurrency','Overlap waits, then bound the overlap',
+    'Awaiting tool A and then tool B is sequential. If they are independent, schedule them together. asyncio.gather returns results in input order even when completion order differs. Dependency order still matters: a tool that needs another tool’s output cannot start early.\n\nA semaphore limits how many operations use a scarce resource at once. Hold the slot across the awaited operation, not merely while creating a task. This helps respect provider concurrency limits, but is not a requests-per-minute or token-budget limiter.\n\nOur tests measure started calls, peak in-flight operations, and result order. They do not award points for beating a fragile wall-clock benchmark. Short test deadlines catch deadlocks; they are not production latency targets. A production agent also needs per-provider rate limiting, spending limits, and explicit treatment of side effects.',
+    'asyncio-task.html#running-tasks-concurrently'),...ASYNCIO_SETS[1].problems.map(exercise)]},
+  {id:'streams',title:'3. Streams and worker queues',lessons:[
+   reading('streaming','Handle events as they arrive',
+    'A model stream may contain text, tool activity, status updates, and errors. async for consumes an asynchronous iterator without blocking while the next event arrives. Separate the event protocol from presentation: append text deltas, but do not accidentally display tool metadata as prose.\n\nAn asyncio.Queue connects producers and consumers. A bounded queue applies backpressure when producers get ahead. Every successful get needs exactly one task_done, including a shutdown sentinel that was put into the queue. join waits for acknowledgements, not just an empty queue.\n\nThe worker exercise uses one consumer so ordering is visible. Multiple workers can finish in a different order. Design shutdown explicitly; a sentinel convention works only when producers and workers agree on its meaning.',
+    'asyncio-queue.html'),...ASYNCIO_SETS[2].problems.map(exercise)]},
+  {id:'lifecycle',title:'4. Own the lifetime of agent work',lessons:[
+   reading('lifecycle','Timeouts and cancellation are part of the protocol',
+    'A timeout bounds a wait. asyncio.wait_for cancels its awaited operation and waits for cancellation to finish before raising TimeoutError, so cleanup can take additional time. asyncio.timeout is another useful deadline context manager. Neither is a hard kill for code that blocks the event loop.\n\nCancellation usually raises asyncio.CancelledError at an await point. Use finally to release resources and normally let cancellation propagate. Catching BaseException or swallowing CancelledError can prevent an agent from stopping when a user asks.\n\nTaskGroup gives related tasks a shared lifetime. A child failure cancels siblings, waits for cleanup, and reports grouped failures. It does not undo tool side effects. Inspect exception groups deliberately, and design idempotency or compensation for actions that already happened. TaskGroup is available in Python 3.11 and later.',
+    'asyncio-task.html#task-groups'),...ASYNCIO_SETS[3].problems.map(exercise)]},
+  {id:'state',title:'5. State and retry policy',lessons:[
+   reading('shared-state','Await points can expose races',
+    'A single-threaded event loop can still lose updates: task A reads a value, awaits, and task B changes it before A writes. A lock protects a critical section across those await points. Keep that section small. An in-process asyncio lock does not protect state shared across processes or machines.\n\nRetries should name which failures are transient and set a total attempt budget. A bad request is not fixed by retrying it. Preserve cancellation and use backoff that yields rather than a blocking sleep. Production policies need jitter, provider guidance, and special care around non-idempotent tools.\n\nThese lessons use fixture timeouts and a local usage counter. They teach the control flow, not billing correctness or a distributed quota system.',
+    'asyncio-sync.html'),...ASYNCIO_SETS[4].problems.map(exercise)]},
+  {id:'agent-loop',title:'6. Put it together',lessons:[
+   reading('agent-design','A small, bounded agent',
+    'The capstone alternates model decisions and tool observations. The model returns either a final answer or a named tool call. Dispatch only tools in the supplied allowlist, feed the actual observation into the next turn, and stop when the model-turn budget is exhausted. Never interpret model text as an arbitrary shell command.\n\nOur small action dictionaries are a teaching protocol, not a provider-specific SDK. A production system also needs validated tool arguments, permissions, durable state, token and money limits, observability, and human approval for consequential actions. Turn limits alone do not control cost.\n\nBrowser CPython uses a browser-backed event loop. The exercises cover cooperative scheduling and async fixtures; they do not teach OS threads, subprocesses, sockets, or real SDK transport. In normal CPython, move blocking I/O off the event loop where appropriate (for example asyncio.to_thread), and choose a suitable process/executor strategy for CPU-heavy work. Those operations need a normal Python environment, not this browser runner.\n\nAfter finishing, replace one fixture with a real client in your own environment, keep the same tests around the orchestration, and add explicit timeouts and spending limits before giving the agent real tools.',
+    'asyncio-task.html'),...ASYNCIO_SETS[5].problems.map(exercise)]},
+ ],
+};

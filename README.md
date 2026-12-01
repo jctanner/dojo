@@ -8,6 +8,10 @@ See [curriculum authoring](docs/curriculum.md) to add topics, modules, or lectur
 Courses teach JavaScript for Python developers, Claude dynamic workflows, and the
 [Markov YAML language](docs/markov-course.md). The Markov course has twelve YAML
 authoring exercises and six guided readings; its checks do not execute commands.
+[Python asyncio for Agent Builders](docs/asyncio-course.md) adds twelve runnable
+Python exercises and six readings, from awaited model calls to a bounded agent
+loop. Exercises run in an isolated browser runtime with deterministic tool/model
+fixtures and no API charges.
 Existing exercise URLs, saved code, and completion history are preserved.
 
 Learn to create, run and debug Claude Code **workflow scripts**, the
@@ -95,7 +99,7 @@ first admin.
 ```bash
 uv venv && uv pip install -e '.[dev]'
 ANTHROPIC_BASE_URL=... ANTHROPIC_API_KEY=... .venv/bin/python -m dojo   # http://127.0.0.1:8080
-npm test                                        # simulator + every problem
+npm test                                        # simulator + every problem; requires Python 3.11+
 .venv/bin/python -m unittest discover -s tests  # server, with `cat` as the shell
 ```
 
