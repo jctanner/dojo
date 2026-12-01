@@ -1,0 +1,18 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: call
+        workflow: greet
+      - name: report
+        type: shell_exec
+        params:
+          command: echo {{ child.message }}
+  - name: greet
+    vars:
+      name: null
+    steps:
+      - name: compose
+        type: set_fact
+        vars:
+          message: Hello {{ name }}

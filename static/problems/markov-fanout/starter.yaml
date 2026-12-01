@@ -1,0 +1,18 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: process
+        type: shell_exec
+        params:
+          command: echo {{ target.id }}
+        for_each: targets
+        as: target
+        for_each_sort: priority
+        concurrency: 8
+vars:
+  targets:
+    - id: beta
+      priority: 2
+    - id: alpha
+      priority: 1

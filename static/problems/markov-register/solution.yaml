@@ -1,0 +1,13 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: produce
+        type: shell_exec
+        params:
+          command: echo ready
+        register: result
+      - name: consume
+        type: shell_exec
+        params:
+          command: echo {{ result.stdout }}

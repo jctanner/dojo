@@ -21,12 +21,12 @@ for (const course of COURSES) {
     if (lesson.video) youtubeEmbed(lesson.video);
   }
 }
-const course = COURSES[0], lessons = lessonsOf(course);
+const course = COURSES.find(c => c.id === 'javascript-for-python'), lessons = lessonsOf(course);
 assert(lessonDone(course, lessons.find(l => l.problem === 'js-arrows'), store), 'Legacy solved progress counts');
 assert.equal(nextLesson(course,store).id, 'welcome');
 data[`lesson:${course.id}:welcome`] = true;
 assert.equal(nextLesson(course,store).id, 'js-template-strings');
-assert(!lessonDone(COURSES[1],lessonsOf(COURSES[1])[0],store), 'Reading completion is scoped to course');
+assert(!lessonDone(COURSES.find(c => c.id === 'reliable-workflows'),lessonsOf(COURSES.find(c => c.id === 'reliable-workflows'))[0],store), 'Reading completion is scoped to course');
 assert.equal(youtubeEmbed({id:'abcdefghijk',start:42}), 'https://www.youtube-nocookie.com/embed/abcdefghijk?start=42');
 assert.throws(() => youtubeEmbed({id:'https://evil.example'}));
 assert.throws(() => youtubeEmbed({id:'abcdefghijk',start:-1}));

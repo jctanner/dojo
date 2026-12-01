@@ -1,0 +1,10 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: hello
+        type: shell_exec
+        params:
+          command: echo greeting
+vars:
+  greeting: hello

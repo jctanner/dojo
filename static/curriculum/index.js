@@ -1,5 +1,7 @@
+import { MARKOV_COURSE, MARKOV_SETS } from './markov.js';
 // Stable IDs are also progress keys. Courses and sets reference problems; never copy them.
 export const TOPICS = [
+  { id: 'markov', title: 'Markov', summary: 'Learn declarative YAML workflows: data, control flow, concurrency, and recovery.' },
   { id: 'javascript', title: 'JavaScript', summary: 'Build fluency in the language, one small exercise at a time.' },
   { id: 'claude-workflows', title: 'Claude Workflows', summary: 'Orchestrate agents, debug execution, and build reliable workflows.' },
 ];
@@ -14,11 +16,11 @@ const workflowModules = [
   { id: 'reliability', title: 'Reliable production workflows', problems: ['p-validate-first', 'p-hard-stop', 'p-skip-done', 'p-failure-ledger', 'p-verify-dont-trust', 'p-shape-vs-sense', 'p-gate-on-coverage', 'p-drop-one', 'p-schemas-from-data'] },
   { id: 'recovery', title: 'Recovery and safe side effects', problems: ['p-stale-reuse', 'p-intent-first', 'p-defer-stale', 'p-real-completion'] },
 ];
-export const SETS = [...jsModules.map(m => ({ ...m, id: `js-${m.id}`, topic: 'javascript' })),
+export const SETS = [...MARKOV_SETS,...jsModules.map(m => ({ ...m, id: `js-${m.id}`, topic: 'javascript' })),
   ...workflowModules.map(m => ({ ...m, id: `workflows-${m.id}`, topic: 'claude-workflows' }))];
 const modules = groups => groups.map(m => ({ id: m.id, title: m.title,
   lessons: m.problems.map(problem => ({ id: problem, kind: 'exercise', problem })) }));
-export const COURSES = [
+export const COURSES = [MARKOV_COURSE,
   { id: 'javascript-for-python', topic: 'javascript', title: 'JavaScript for Python Developers',
     summary: 'Translate familiar Python habits into confident JavaScript. Practice functions, collections, errors, and promises.',
     prerequisites: [], modules: [{ id: 'welcome', title: 'Start here', lessons: [{ id: 'welcome', kind: 'reading', title: 'How to use this course',
@@ -36,7 +38,7 @@ export const lessonDone = (course, lesson, store) => lesson.kind === 'exercise'
 export const nextLesson = (course, store) => lessonsOf(course).find(l => !lessonDone(course, l, store)) || lessonsOf(course)[0];
 export function problemMeta(slug) {
   const set = SETS.find(s => s.problems.includes(slug));
-  return { topic: set?.topic, format: set?.topic === 'javascript' ? 'javascript' : 'workflow' };
+  return { topic: set?.topic, format: set?.topic === 'markov' ? 'markov-yaml' : set?.topic === 'javascript' ? 'javascript' : 'workflow' };
 }
 export function youtubeEmbed(video) {
   if (!video || !/^[A-Za-z0-9_-]{11}$/.test(video.id)) throw new Error('Invalid YouTube video ID');

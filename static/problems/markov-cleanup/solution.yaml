@@ -1,0 +1,18 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: work
+        type: shell_exec
+        params:
+          command: echo working
+    rescue:
+      - name: report-failure
+        type: shell_exec
+        params:
+          command: echo failed
+    always:
+      - name: cleanup
+        type: shell_exec
+        params:
+          command: echo cleanup

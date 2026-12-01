@@ -1,0 +1,8 @@
+entrypoint: missing
+workflows:
+  - name: main
+    steps:
+      - name: hello
+        type: shell_exec
+        params:
+          command: echo hello

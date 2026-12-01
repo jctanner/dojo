@@ -1,0 +1,13 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: publish
+        type: announce
+        params:
+          command: echo default
+step_types:
+  announce:
+    base: shell_exec
+    defaults:
+      command: echo default

@@ -9,7 +9,7 @@ let failures = 0;
 for (const slug of SLUGS) {
   const problem = await loadProblem(slug);
   for (const kind of ['solution', 'starter']) {
-    const src = await readFile(new URL(`${slug}/${kind}.workflow.js`, root), 'utf8');
+    const src = await readFile(new URL(`${slug}/${kind}.${problem.sourceExtension || 'workflow.js'}`, root), 'utf8');
     const { verdict, results } = await judge(problem, src);
     const ok = kind === 'solution' ? verdict === 'Accepted' : verdict !== 'Accepted';
     const first = results.find(r => r.verdict !== 'Accepted') || results[0];

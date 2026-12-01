@@ -1,0 +1,12 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: decide
+        type: set_fact
+        params:
+          approved: true
+      - name: report
+        type: shell_exec
+        params:
+          command: echo {{ approved }}

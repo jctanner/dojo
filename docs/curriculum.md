@@ -50,7 +50,8 @@ keys are unchanged. Stable IDs preserve history when titles/order change.
 
 ## Exercise formats
 
-Current formats are plain JavaScript and the workflow simulator. The catalog's
+Current formats are plain JavaScript, the workflow simulator, and Markov YAML
+authoring checks. See [the Markov course](markov-course.md) for its grading boundary. The catalog's
 `problemMeta` identifies their topic/format independently from difficulty and
 Build/Debug activity. Supporting SQL, shell labs, or explanation grading will
 require a corresponding runner/editor; adding a topic alone does not provide

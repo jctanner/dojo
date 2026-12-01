@@ -19,8 +19,10 @@ async function getCatalog() {
 }
 const sourceCache = {};
 async function source(slug, kind) {
+  const problem = (await getCatalog()).find(p => p.slug === slug);
+  const extension = problem?.sourceExtension || 'workflow.js';
   const key = `${slug}/${kind}`;
-  sourceCache[key] ??= await (await fetch(`problems/${slug}/${kind}.workflow.js`)).text();
+  sourceCache[key] ??= await (await fetch(`problems/${slug}/${kind}.${extension}`)).text();
   return sourceCache[key];
 }
 
@@ -53,11 +55,11 @@ function execute(message, timeoutMs = 8000) {
 }
 
 // ------------------------------------------------------------ editor
-function makeEditor(host, value, onChange) {
+function makeEditor(host, value, onChange, mode = 'javascript') {
   if (window.CodeMirror) {
     const cm = window.CodeMirror(host, {
       value,
-      mode: 'javascript',
+      mode,
       lineNumbers: true,
       indentUnit: 2,
       tabSize: 2,
@@ -198,6 +200,7 @@ function renderResult(out, selectedCase, reference) {
   const ref = reference && reference[selectedCase];
   const over = r.limit != null && s.wallClock > r.limit;
   const err = run.error;
+  if (run.kind === 'markov-yaml') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>YAML authoring checks — no workflow execution.</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This requirement passes.</p>'}${run.ok ? `<b>Document</b><pre>${esc(show(run.result))}</pre>` : ''}`;
   return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}
     ${r.verdict !== out.verdict ? `<div><b>${esc(r.name)}</b>: <span class="${r.verdict === 'Accepted' ? 'st-done' : 'st-failed'}">${esc(r.verdict)}</span></div>` : ''}
     ${err ? `<div class="callout">${esc(err.message)}${err.line ? `<a href="#" class="jump" data-line="${err.line}">line ${err.line} →</a>` : ''}</div>` : r.detail ? `<div class="callout">${esc(r.detail)}</div>` : ''}
@@ -216,7 +219,7 @@ function renderResult(out, selectedCase, reference) {
       <pre class="output-pre">${run.trace.logs.map(l => `${l.phase ? `[${esc(l.phase)}] ` : ''}${esc(l.message)}`).join('\n')}</pre>` : ''}`;
 }
 
-function mountConsole(host, editor) {
+function mountConsole(host, editor, format = 'workflow') {
   let out = null;
   let reference = null;
   let tab = 'result';
@@ -235,7 +238,7 @@ function mountConsole(host, editor) {
       return;
     }
     if (!out) {
-      body.innerHTML = '<div class="empty">Run your workflow to see results. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> submits.</div>';
+      body.innerHTML = `<div class="empty">${format === 'markov-yaml' ? 'Check your YAML against the lesson requirements.' : 'Run your workflow to see results.'} <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks the example; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> submits.</div>`;
       return;
     }
     if (out.error) {
@@ -375,6 +378,7 @@ async function renderProblem(slug, inCourse = false) {
   const idx = all.findIndex(p => p.slug === slug);
   if (idx < 0) return renderNotFound();
   const p = all[idx];
+  const isMarkov = p.format === 'markov-yaml';
   const starter = await source(slug, 'starter');
   const saved = store.get(`code:${slug}`, null);
   view.innerHTML = `<div class="workspace">
@@ -385,7 +389,7 @@ async function renderProblem(slug, inCourse = false) {
     </section>
     <div class="gutter"></div>
     <section class="pane right">
-      <div class="toolbar"><span class="file">${problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
+      <div class="toolbar"><span class="file">${isMarkov ? 'workflow.yaml' : problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
         <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> run</span>
         <button class="btn" data-act="reset" title="Restore the starter script">Reset</button>
         ${LIVE_BUTTONS}
@@ -397,8 +401,8 @@ async function renderProblem(slug, inCourse = false) {
     </section></div>`;
   const root = view.querySelector('.workspace');
   splitters(root);
-  const editor = makeEditor(root.querySelector('.editor-wrap'), saved ?? starter, v => store.set(`code:${slug}`, v));
-  const con = mountConsole(root.querySelector('.console'), editor);
+  const editor = makeEditor(root.querySelector('.editor-wrap'), saved ?? starter, v => store.set(`code:${slug}`, v), isMarkov ? 'yaml' : 'javascript');
+  const con = mountConsole(root.querySelector('.console'), editor, p.format);
   const left = root.querySelector('.left .pane-body');
   const prev = all[idx - 1];
   const next = all[idx + 1];
@@ -409,10 +413,10 @@ async function renderProblem(slug, inCourse = false) {
     if (t.budget !== undefined) bits.push(`budget.total = ${JSON.stringify(t.budget)}`);
     const limit = t.wallClockMs ?? p.wallClockMs;
     if (limit != null) bits.push(`wall clock ≤ ${fmtMs(limit)}`);
-    return `<li><b>${i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
+    return `<li><b>${isMarkov ? `Requirement ${i + 1}` : i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
   }).join('');
   const views = {
-    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
+    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
       <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category === 'Debug' ? 'Debug' : 'Build'}</span>
         ${solved().has(slug) ? '<span class="st-done">✓ Solved</span>' : ''}
         <div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>
@@ -421,15 +425,16 @@ async function renderProblem(slug, inCourse = false) {
       ${p.description}
       ${p.python ? `<div class="python-box"><div class="python-label">In Python you'd write</div><pre><code>${esc(p.python)}</code></pre></div>` : ''}
       ${bookBox(slug)}
-      <h3>Test cases</h3><ul>${tests}</ul>
-      <div class="limits">Concurrency cap <b>${p.concurrency ?? 8}</b> · agent cap <b>${p.maxAgents ?? 200}</b>.
-        <b>Run</b> executes the example; <b>Submit</b> runs every test.</div>
+      <h3>${isMarkov ? 'Requirements' : 'Test cases'}</h3><ul>${tests}</ul>
+      <div class="limits">${isMarkov ? 'YAML checks only; no commands or templates execute. Run checks the first requirement; Submit checks them all.' : `Concurrency cap <b>${p.concurrency ?? 8}</b> · agent cap <b>${p.maxAgents ?? 200}</b>.
+        <b>Run</b> executes the example; <b>Submit</b> runs every test.`}</div>
       ${!inCourse ? `<p>${prev ? `<a href="#/p/${prev.slug}">Previous: ${esc(prev.title)}</a>` : ''} ${next ? `<a href="#/p/${next.slug}">Next: ${esc(next.title)}</a>` : ''}</p>` : ''}</div>`,
     hints: () => p.hints.map((h, i) => `<details class="hint"><summary>Hint ${i + 1}</summary><div>${esc(h).replace(/`([^`]+)`/g, '<code>$1</code>')}</div></details>`).join(''),
     solution: () => `<div class="spoiler"><p>The reference solution is a spoiler.</p><button class="btn accent" data-act="reveal">Show solution</button></div>`,
     subs: () => {
       const subs = store.get(`subs:${slug}`, []);
       if (!subs.length) return '<div class="empty">No submissions yet.</div>';
+      if (isMarkov) return `<table class="agents"><tr><th>When</th><th>YAML check verdict</th></tr>${subs.map(s => `<tr><td>${esc(new Date(s.at).toLocaleString())}</td><td>${esc(s.verdict)}</td></tr>`).join('')}</table>`;
       return `<table class="agents"><tr><th>when</th><th>verdict</th><th>wall clock</th><th>agents</th></tr>${subs.map(s => `
         <tr><td>${esc(new Date(s.at).toLocaleString())}</td><td class="${s.verdict === 'Accepted' ? 'st-done' : 'st-failed'}">${esc(s.verdict)}</td>
         <td class="mono">${s.wall == null ? '—' : fmtMs(s.wall)}</td><td class="mono">${s.agents ?? '—'}</td></tr>`).join('')}</table>`;
@@ -456,7 +461,7 @@ async function renderProblem(slug, inCourse = false) {
   const buttons = root.querySelectorAll('.toolbar .btn');
   const go = async mode => {
     buttons.forEach(b => (b.disabled = true));
-    con.busy(mode === 'run' ? 'Running example' : 'Judging all tests');
+    con.busy(isMarkov ? (mode === 'run' ? 'Checking first requirement' : 'Checking YAML requirements') : (mode === 'run' ? 'Running example' : 'Judging all tests'));
     const reference = mode === 'submit' ? await source(slug, 'solution') : null;
     const res = await execute({ kind: 'judge', slug, source: editor.get(), mode, reference });
     buttons.forEach(b => (b.disabled = false));
@@ -487,7 +492,10 @@ async function renderProblem(slug, inCourse = false) {
     const { path } = await saveScript(slug, editor.get());
     await sendPrompt(`I'm practising Claude Code workflow scripts in the Workflow Dojo, problem "${p.title}": ${oneLine(p.description).slice(0, 700)} My current script is at ${path}. ${con.summary()} Read my script and give me one concrete hint toward the fix. Do not write the full solution, and do not run anything.`);
   };
-  revealLive(root);
+  if (!isMarkov) revealLive(root);
+  if (isMarkov) {
+    root.querySelectorAll('.live-btn, [data-tab="claude"], [data-tab="timeline"], [data-tab="agents"], [data-tab="logs"]').forEach(el => { el.hidden = true; });
+  }
   if (problemMeta(slug).format === 'javascript') root.querySelector('[data-act="real"]')?.remove();
   keyHandler = e => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {

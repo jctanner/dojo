@@ -1,0 +1,22 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: measure
+        type: shell_exec
+        params:
+          command: echo 9
+        register: measurement
+      - name: check
+        type: gate
+        rules:
+          - approve
+        facts:
+          score: '{{ measurement.stdout }}'
+rules:
+  - name: approve
+    salience: 100
+    when: score >= 8
+    action: continue
+    set_fact:
+      approved: true

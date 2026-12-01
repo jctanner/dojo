@@ -1,0 +1,11 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: deploy
+        type: shell_exec
+        params:
+          command: echo deploying
+        when: not enabled
+vars:
+  enabled: false

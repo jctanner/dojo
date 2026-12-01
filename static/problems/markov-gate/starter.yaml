@@ -1,0 +1,20 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: measure
+        type: shell_exec
+        params:
+          command: echo 9
+        register: measurement
+      - name: check
+        type: gate
+        rules:
+          - approve
+rules:
+  - name: approve
+    salience: 100
+    when: score >= 8
+    action: continue
+    set_fact:
+      approved: false

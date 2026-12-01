@@ -1,3 +1,4 @@
+import { judgeMarkov } from './markov-judge.js';
 // Runs a problem's test cases against a submitted script.
 import { runWorkflow } from './runtime.js';
 
@@ -53,6 +54,7 @@ export async function runTest(problem, test, source) {
 
 // mode 'run' executes the first test only; 'submit' executes all of them.
 export async function judge(problem, source, mode = 'submit') {
+  if (problem.format === 'markov-yaml') return judgeMarkov(problem, source, mode);
   const tests = mode === 'run' ? problem.tests.slice(0, 1) : problem.tests;
   const results = [];
   for (const t of tests) results.push(await runTest(problem, t, source));

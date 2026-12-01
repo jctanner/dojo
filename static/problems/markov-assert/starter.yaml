@@ -1,0 +1,15 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: deploy
+        type: shell_exec
+        params:
+          command: echo {{ target }}
+      - name: preflight
+        type: assert
+        that:
+          - target != ''
+        msg: Target required
+vars:
+  target: staging

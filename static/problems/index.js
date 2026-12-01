@@ -1,6 +1,8 @@
+import { MARKOV_PROBLEMS } from './_markov.js';
 // Problem catalog, in display order. Each directory holds problem.js plus
 // starter.workflow.js and solution.workflow.js (plain text, loaded on demand).
 export const SLUGS = [
+  ...MARKOV_PROBLEMS.map(p => p.slug),
   // Tier 0: JavaScript for Python developers (plain scripts, no meta)
   'js-arrows',
   'js-template-strings',

@@ -1,0 +1,17 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: process
+        type: shell_exec
+        params:
+          command: echo {{ item.id }}
+        for_each: items
+        as: item
+        when: item.active
+vars:
+  items:
+    - id: a
+      active: true
+    - id: b
+      active: false

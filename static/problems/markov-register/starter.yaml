@@ -1,0 +1,12 @@
+entrypoint: main
+workflows:
+  - name: main
+    steps:
+      - name: produce
+        type: shell_exec
+        params:
+          command: echo ready
+      - name: consume
+        type: shell_exec
+        params:
+          command: echo ready
