@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `492dfd4da5e2703600ec8b2b32eb66d3cb90c527`; release `/opt/dojo/releases/492dfd4`.
+- Current Dojo source: `c2101340dbf7e9739fc6573b0d192e467e6be207`; release `/opt/dojo/releases/c210134`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -451,3 +451,40 @@ API access returned 401. The deployed browser modules rendered five program
 cards and correctly calculated shared credit, percentages, completed-course
 counts, and the next lesson from synthetic in-memory progress. No reboot was
 needed for this static-assets release; earlier reboot evidence remains above.
+
+## Fullsend internals course (2026-12-01)
+
+Source `c2101340dbf7e9739fc6573b0d192e467e6be207` adds Fullsend Internals:
+From Event to Forge Mutation, with 9 readings, 14 exercises, and 2 saved design
+reviews. Entry point: `https://dojo.tailcb82af.ts.net/#/courses/fullsend-internals`.
+The course is an Agent Engineering elective; required progress denominators are
+unchanged. See `docs/fullsend-internals-course.md` for authoring and validation.
+
+Source references pin Fullsend to `641476a47eee39320443a14dcc982ef543a5e862`
+and Agents to `2ffecbe510ccd51f4767018bb897b02a92b0ae77`. These are separate
+source snapshots, not an assertion of production compatibility. Browser exercises
+model selected contracts. The downloadable native lab tests the actual Agents
+shell output producer against Fullsend's Go parser without model or forge calls.
+An execution diagram, source manifest, and checksummed archive accompany it.
+
+Image ID `d97d4f75430b6ae9293fd65def8ebb42046b48641dd026f984b99da35eeb70a4`.
+Built offline from the original runtime image with static assets only. Release
+`c210134` activated with health passing; rollback release is `492dfd4`.
+No backend, credential, package, or network configuration changed.
+
+Validation: npm test passed all 187 exercise reference/starter checks and the
+curriculum, program, and contract mutation checks. All 14 new browser references
+passed and starters failed as intended. Native reference tests passed; the native
+starter compiled and failed as intended. Upstream prescript and envfile package
+tests passed, with no tracked changes to either source checkout. Regeneration,
+archive checksums, and pinned source paths were checked. Desktop/mobile browser
+checks covered readings, reviews, saved progress, lab download, practice filters,
+exercise submission, and exclusion of elective work from required program totals.
+
+After activation, course modules, representative exercise source, and all checked
+lab assets matched local SHA-256 hashes. HTTPS health returned 200 and protected
+API access returned 401 without authentication. Live browser execution accepted
+the trigger, parser, publication-gate, and privilege-stage reference solutions,
+plus existing attention and asyncio exercises. No production credentials or
+account writes were needed. No reboot was needed for this static-assets release;
+earlier reboot evidence remains above.
