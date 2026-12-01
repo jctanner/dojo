@@ -1,3 +1,4 @@
+import { FOUNDATION_COURSES, FOUNDATION_SETS } from './foundations.js';
 import { PATTERN_COURSE, PATTERN_SETS } from './patterns.js';
 import { CORE_COURSE, CORE_SETS } from './core.js';
 import { GO_COURSE, GO_SETS } from './go.js';
@@ -5,6 +6,7 @@ import { ASYNCIO_COURSE, ASYNCIO_SETS } from './asyncio.js';
 import { MARKOV_COURSE, MARKOV_SETS } from './markov.js';
 // Stable IDs are also progress keys. Courses and sets reference problems; never copy them.
 export const TOPICS = [
+  { id: 'engineering-foundations', title: 'Engineering Foundations', summary: 'Eleven connected courses in computer science, systems, mathematics, and machine learning. Practice calculations, find counterexamples, and defend design decisions.' },
   { id: 'software-design', title: 'Software Design', summary: 'Understand design vocabulary and make deliberate, testable choices.' },
   { id: 'markov-core', title: 'Markov Core', summary: 'Develop and test changes to the Markov workflow engine.' },
   { id: 'go', title: 'Go', summary: 'Learn Go fundamentals, then read and contribute to Markov core.' },
@@ -24,11 +26,11 @@ const workflowModules = [
   { id: 'reliability', title: 'Repeatable production workflows', problems: ['p-validate-first', 'p-hard-stop', 'p-skip-done', 'p-failure-ledger', 'p-verify-dont-trust', 'p-shape-vs-sense', 'p-gate-on-coverage', 'p-drop-one', 'p-schemas-from-data'] },
   { id: 'recovery', title: 'Recovery and safe side effects', problems: ['p-stale-reuse', 'p-intent-first', 'p-defer-stale', 'p-real-completion'] },
 ];
-export const SETS = [...PATTERN_SETS,...CORE_SETS,...GO_SETS,...ASYNCIO_SETS,...MARKOV_SETS,...jsModules.map(m => ({ ...m, id: `js-${m.id}`, topic: 'javascript' })),
+export const SETS = [...FOUNDATION_SETS,...PATTERN_SETS,...CORE_SETS,...GO_SETS,...ASYNCIO_SETS,...MARKOV_SETS,...jsModules.map(m => ({ ...m, id: `js-${m.id}`, topic: 'javascript' })),
   ...workflowModules.map(m => ({ ...m, id: `workflows-${m.id}`, topic: 'claude-workflows' }))];
 const modules = groups => groups.map(m => ({ id: m.id, title: m.title,
   lessons: m.problems.map(problem => ({ id: problem, kind: 'exercise', problem })) }));
-export const COURSES = [PATTERN_COURSE,CORE_COURSE,GO_COURSE,ASYNCIO_COURSE,MARKOV_COURSE,
+export const COURSES = [...FOUNDATION_COURSES,PATTERN_COURSE,CORE_COURSE,GO_COURSE,ASYNCIO_COURSE,MARKOV_COURSE,
   { id: 'javascript-for-python', topic: 'javascript', title: 'JavaScript for Python Developers',
     summary: 'Translate familiar Python habits into confident JavaScript. Practice functions, collections, errors, and promises.',
     prerequisites: [], modules: [{ id: 'welcome', title: 'Start here', lessons: [{ id: 'welcome', kind: 'reading', title: 'How to use this course',
@@ -46,7 +48,7 @@ export const lessonDone = (course, lesson, store) => lesson.kind === 'exercise'
 export const nextLesson = (course, store) => lessonsOf(course).find(l => !lessonDone(course, l, store)) || lessonsOf(course)[0];
 export function problemMeta(slug) {
   const set = SETS.find(s => s.problems.includes(slug));
-  return { topic: set?.topic, format: set?.topic === 'software-design' ? 'python' : ['go', 'markov-core'].includes(set?.topic) ? 'go' : set?.topic === 'python' ? 'python-asyncio' : set?.topic === 'markov' ? 'markov-yaml' : set?.topic === 'javascript' ? 'javascript' : 'workflow' };
+  return { topic: set?.topic, format: set?.format || (set?.topic === 'software-design' ? 'python' : ['go', 'markov-core'].includes(set?.topic) ? 'go' : set?.topic === 'python' ? 'python-asyncio' : set?.topic === 'markov' ? 'markov-yaml' : set?.topic === 'javascript' ? 'javascript' : 'workflow') };
 }
 export function youtubeEmbed(video) {
   if (!video || !/^[A-Za-z0-9_-]{11}$/.test(video.id)) throw new Error('Invalid YouTube video ID');

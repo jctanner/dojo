@@ -1,3 +1,4 @@
+import { FOUNDATION_PROBLEMS } from './_foundations.js';
 import { PATTERN_PROBLEMS } from './_patterns.js';
 import { CORE_PROBLEMS } from './_core.js';
 import { GO_PROBLEMS } from './_go.js';
@@ -6,6 +7,7 @@ import { MARKOV_PROBLEMS } from './_markov.js';
 // Problem catalog, in display order. Each directory holds problem.js plus
 // starter.workflow.js and solution.workflow.js (plain text, loaded on demand).
 export const SLUGS = [
+  ...FOUNDATION_PROBLEMS.map(p => p.slug),
   ...PATTERN_PROBLEMS.map(p => p.slug),
   ...CORE_PROBLEMS.map(p => p.slug),
   ...GO_PROBLEMS.map(p => p.slug),

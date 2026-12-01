@@ -1,7 +1,7 @@
 import { executeGo } from './go-runner.js';
 import { executePython } from './python-runner.js';
 import { renderHome, renderCourse, renderPractice } from './learning.js';
-import { problemMeta } from '../curriculum/index.js';
+import { problemMeta, TOPICS } from '../curriculum/index.js';
 import { SLUGS, loadProblem } from '../problems/index.js';
 import { BOOK, READING } from '../problems/_book.js';
 import { fmtMs } from './judge.js';
@@ -202,7 +202,7 @@ function renderResult(out, selectedCase, reference) {
   const ref = reference && reference[selectedCase];
   const over = r.limit != null && s.wallClock > r.limit;
   const err = run.error;
-  if (['python', 'python-asyncio', 'go'].includes(run.kind)) return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>${run.kind === 'go' ? 'Go behavior checks · browser interpreter' : run.kind === 'python' ? 'Python behavior checks · design patterns' : 'Python asyncio tests · deterministic model/tool fixtures'}</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This test passes.</p>'}${run.result != null ? `<b>Result</b><pre>${esc(show(run.result))}</pre>` : ''}${run.stdout ? `<b>Output</b><pre>${esc(run.stdout)}</pre>` : ''}`;
+  if (['python', 'python-asyncio', 'go'].includes(run.kind)) return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>${run.kind === 'go' ? 'Go behavior checks · browser interpreter' : run.kind === 'python' ? 'Python behavior checks' : 'Python asyncio tests · deterministic model/tool fixtures'}</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This test passes.</p>'}${run.result != null ? `<b>Result</b><pre>${esc(show(run.result))}</pre>` : ''}${run.stdout ? `<b>Output</b><pre>${esc(run.stdout)}</pre>` : ''}`;
   if (run.kind === 'markov-yaml') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>YAML authoring checks — no workflow execution.</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This requirement passes.</p>'}${run.ok ? `<b>Document</b><pre>${esc(show(run.result))}</pre>` : ''}`;
   return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}
     ${r.verdict !== out.verdict ? `<div><b>${esc(r.name)}</b>: <span class="${r.verdict === 'Accepted' ? 'st-done' : 'st-failed'}">${esc(r.verdict)}</span></div>` : ''}
@@ -421,7 +421,7 @@ async function renderProblem(slug, inCourse = false) {
     return `<li><b>${isMarkov ? `Requirement ${i + 1}` : i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
   }).join('');
   const views = {
-    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isGo ? (problemMeta(slug).topic === 'markov-core' ? 'Markov Core' : 'Go') : p.format === 'python' ? 'Software Design' : isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
+    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${esc(TOPICS.find(t => t.id === problemMeta(slug).topic)?.title || 'Practice')}</a></p>` : ''}<h2>${esc(p.title)}</h2>
       <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category === 'Debug' ? 'Debug' : 'Build'}</span>
         ${solved().has(slug) ? '<span class="st-done">✓ Solved</span>' : ''}
         <div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>

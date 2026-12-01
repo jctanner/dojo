@@ -329,3 +329,6 @@ table.users td.actions .btn + .btn { margin-left: 8px; }
   .course-shell .workspace { min-width: 0; }
 }
 .lesson-prose { white-space: pre-line; overflow-wrap: anywhere; }
+.design-response { display: block; width: 100%; box-sizing: border-box; margin: 12px 0; padding: 12px; font: inherit; line-height: 1.6; resize: vertical; min-height: 220px; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 6px; }
+.design-rubric li, .foundations-path li { margin: 8px 0; }
+.foundations-path { margin: 20px 0 28px; }
