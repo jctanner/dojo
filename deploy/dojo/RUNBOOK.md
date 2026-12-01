@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `e73d799c1cc3b3842fdb12c6f6cd78e95fe5ee44`; release `/opt/dojo/releases/e73d799`.
+- Current Dojo source: `04e6576faa36d1c37a480db85dc76297037cc25a`; release `/opt/dojo/releases/04e6576`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -558,3 +558,43 @@ passed again. All 23 checked live assets matched local hashes, health returned
 200, and protected API access returned 401. All three live labs and progress
 checks passed again. The SVG's resolved warning-image URL loaded successfully
 in the browser (256 pixels wide), with no missing lab/vendor resources observed.
+
+## Contextual Claude tutoring on every lesson (2026-12-01)
+
+Feature source `f865bd856e816924d0cf062512758abd244d0210` adds Ask Claude to
+all course lessons and all standalone exercise formats. Final source
+`04e6576faa36d1c37a480db85dc76297037cc25a` also preserves question-box focus
+when an existing Claude terminal reattaches. Entry point verified:
+`https://dojo.tailcb82af.ts.net/#/courses/discrete-math/logic-reading`.
+See `docs/lesson-tutor.md` for context, retention, and validation details.
+
+The panel accepts a question, offers explanation/example/hint starters, and
+shares the current reading or exercise, draft, and latest check feedback using
+a data-only file in the existing per-user workspace. Course exercises include
+preceding reading context; CPU labs include draft assembly and displayed machine
+state. Reference solutions and unrelated account data are excluded. The existing
+account-owned Claude terminal and Model Relay configuration are reused. Opening
+the panel does not send a prompt or start a new session. No backend endpoints,
+credentials, runtime packages, or network rules changed.
+
+Static-only offline image
+`446a4f6b6704b9dcae356c000c5c7b30a4f5b589672de4815b5faa71296a87ce`
+activated as `04e6576`; rollback release is `f865bd8` (the feature's first
+deployment). The pre-feature release `e73d799` remains available. Disk had
+3.5 GiB free before the first tutor image build. No reboot was required.
+
+Full npm test passed, including context allowlisting, size limits, multiline
+source preservation, and safe prompt paths. Browser tests verified the reported
+reading, all practice formats, current source and actual JavaScript judge errors,
+CPU context, route changes, retained questions on failures, unavailable Claude,
+Ctrl/Cmd-Enter handling, reconnect focus, and desktop/mobile layout. An isolated
+real Dojo server with temporary account/state and a fake tutor executable passed
+the authenticated context-upload/file-read/PTY/WebSocket round trip. That test
+removed Anthropic settings and made no model calls.
+
+After activation, seven served tutor assets matched local hashes, HTTPS health
+returned 200, and protected API access returned 401. Deployed browser checks
+verified the exact reading route, context delivery, shared panel, CPU lesson,
+and 1600/1280/390-pixel layouts using intercepted API fixtures. No production
+account data was read or written by these checks. A real Claude response was
+not tested; a signed-in user can send a question through the existing relay.
