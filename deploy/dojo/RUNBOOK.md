@@ -9,10 +9,11 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Dojo source pinned to `68a0ae543e7f233a6a12715074faa4337304b152`.
-- Claude CLI `2.1.333`; image tag `localhost/dojo:68a0ae5-claude2.1.333`.
-- Image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
-- Manifest digest `sha256:83926bd87126f3925c6c941fb3854e78f9b9216815dfa20f33a742be0329597c`.
+- Current Dojo source: `f7eca8e2e475f70701db00812d5e54d5da74cc24`; release `/opt/dojo/releases/f7eca8e`.
+- Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
+- Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
+- Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
+- Original manifest digest `sha256:83926bd87126f3925c6c941fb3854e78f9b9216815dfa20f33a742be0329597c`.
 
 ## Provisioning
 
@@ -64,8 +65,8 @@ files. It installs the firewall, initializes the admin offline, installs the
 Quadlet and starts Serve. Admin initialization passes the generated password
 over stdin to a one-shot networkless container; it never puts it in an argument,
 environment variable, image, bind mount, or log. The application service receives
-no bootstrap password. The current service has no relay token, so live sessions
-are disabled until human credential setup.
+no bootstrap password. The initial service had no relay token. Human credential entry is now complete;
+live Haiku access has been verified through the relay.
 
 Guest service commands:
 
@@ -142,9 +143,10 @@ not inherit it. Never print tokens, password hashes, or application signing keys
 - `check-network.py` passed inside the container: relay HTTPS health 200 with
   certificate verification; tested LAN router, public IPv4/IPv6, relay admin
   port 8443, and slirp host loopback SSH connections blocked.
-- Pending: human login/static lesson, relay credential setup/project limits,
-  live Claude checks, and guest reboot test. The human-only relay token helper
-  is installed but has not been executed; no Anthropic/relay credentials accessed.
+- Human login confirmed; relay token entered privately by jtanner. Haiku CLI
+  and interactive PTY checks passed. Guest reboot and post-reboot checks passed.
+- Pending: independent verification of relay project budget/limits and the
+  coordinator-side CC Memory record. No upstream/admin credentials accessed.
 - No host reboot: it would disrupt other services.
 - CC Memory is unavailable here. Coordinator handoff must create a VM record
   with `hosted_on` m720q and a relationship to model-relay after validation.
@@ -193,3 +195,39 @@ Post-deployment HTTPS health returned 200 and unauthenticated session access
 returned 401. The served HTML, app JS, learning JS, curriculum catalog, and CSS
 matched the tested source byte-for-byte. Container egress checks passed again.
 No account, progress, credential, relay VM, or host networking changes were made.
+
+## Markov course and relay integration (2026-11-30)
+
+Course source: `f7eca8e2e475f70701db00812d5e54d5da74cc24` (includes the naming
+correction to Claude Dynamic Workflows / repeatable). Markov language reference:
+`718f611c2cba1b112d62382de6f2a63e1b7e94ba`. The six-module course has six
+readings and twelve YAML authoring exercises. Every reference solution passed
+that revision's actual `markov validate`; all starter/solution, curriculum,
+parser, and desktop/mobile browser checks passed. No submitted Markov commands
+execute; no Markov binary is installed on the VM.
+
+Image tag: `localhost/dojo:f7eca8e`; image ID:
+`835166cd43d05c68d56b3d402d11f3975c855ef95b1be39354b611de6df9b23c`.
+Built offline from the original pinned runtime image with updated static assets.
+
+jtanner entered the relay project token privately. The running container's
+catalog request authenticated and included `claude-haiku-5-5`. A minimal request
+through the embedded Claude CLI returned exactly the requested marker, exit 0,
+using isolated temporary config and no tools. No credential value was printed,
+read back into chat, or committed. Relay project budget/limit settings have not
+been independently verified. The CLI requires positional prompts before the
+variadic `--tools` option; the corrected smoke test follows that order.
+
+The Markov release was activated successfully, preserving the existing relay
+secret reference. Served HTML, curriculum, YAML checker, parser, problem content,
+and app JS matched the tested files byte-for-byte. The interactive Claude
+session used Dojo's own `TerminalSession` implementation, isolated temporary
+config, default Haiku, and no tools; its computed answer matched the expected
+marker without printing terminal output or credentials.
+
+Guest reboot changed boot ID from `f9fcc29f-290c-4ac8-bf35-f61ebef6dfc9` to
+`65154758-60e3-4079-9310-e3d744db19ac`. Dojo, dojo-private, dojo-egress, and
+Tailscale recovered automatically; HTTPS health returned 200. Post-reboot
+container tests allowed relay HTTPS and denied LAN/public/admin-port traffic.
+Interactive Claude PTY also passed after reboot using the persisted relay token;
+LAN app ports 443 and 8080 remained blocked.

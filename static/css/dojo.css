@@ -49,7 +49,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #view { height: calc(100% - 50px); }
 
 /* ---------- problem list */
-.list-page { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; height: 100%; overflow: auto; }
+/* Catalog pages use document scrolling, at the viewport edge. */
+.list-page { width: 100%; padding: 20px 16px 40px; }
 .hero h1 { margin: 0 0 6px; font-size: 26px; }
 .hero p { margin: 0 0 22px; color: var(--muted); max-width: 720px; }
 .stats-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
@@ -229,7 +230,7 @@ table.agents td.mono { font-family: var(--mono); }
 .play-controls input { width: 90px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; font: 12px var(--mono); }
 
 /* reference page */
-.ref { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; height: 100%; overflow: auto; }
+.ref { width: 100%; padding: 20px 16px 40px; }
 .ref h1 { margin-top: 0; }
 .ref h2 { margin-top: 32px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .ref table { border-collapse: collapse; width: 100%; }
@@ -274,8 +275,8 @@ table.users td.actions .btn + .btn { margin-left: 8px; }
 
 /* Courses and reusable practice collections */
 .learning-page { font-size: 16px; }
-.course-grid, .set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin: 22px 0; }
-.course-card, .resume { border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: var(--panel); }
+.course-grid, .set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 20px 0; }
+.course-card, .resume { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--panel); }
 .course-card h2 { margin: 10px 0; }
 .course-card p, .muted { color: var(--muted); }
 .course-card .btn, .resume .btn { display: inline-block; }
@@ -298,7 +299,7 @@ table.users td.actions .btn + .btn { margin-left: 8px; }
 .lesson-controls { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .lesson-controls span { color: var(--muted); margin-right: auto; }
 .lesson-content { flex: 1; min-height: 0; overflow: auto; }
-.lesson-reading { max-width: 820px; padding: 32px; font-size: 16px; line-height: 1.7; }
+.lesson-reading { width: 100%; padding: 20px 16px; font-size: 16px; line-height: 1.7; }
 .lecture-video { width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .video-placeholder { padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .practice-filters { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }

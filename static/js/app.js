@@ -748,6 +748,7 @@ window.addEventListener('keydown', e => keyHandler && keyHandler(e));
 
 async function route() {
   keyHandler = null;
+  window.scrollTo(0, 0);
   const hash = location.hash.replace(/^#/, '') || '/';
   const parts = hash.split('/').filter(Boolean);
   const nav = parts[0] || 'home';
