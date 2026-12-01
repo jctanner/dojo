@@ -1,0 +1,206 @@
+diff --git a/cmd/markov/text_join_test.go b/cmd/markov/text_join_test.go
+new file mode 100644
+index 0000000..b0a476b
+--- /dev/null
++++ b/cmd/markov/text_join_test.go
+@@ -0,0 +1,20 @@
++package main
++
++import (
++	"github.com/vokramd/markov/pkg/parser"
++	"path/filepath"
++	"testing"
++)
++
++func TestTextJoinCLIRegistration(t *testing.T) {
++	old := flagKubeconfig
++	flagKubeconfig = filepath.Join(t.TempDir(), "absent-kubeconfig")
++	defer func() { flagKubeconfig = old }()
++	executors, err := buildExecutors(&parser.WorkflowFile{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if executors["text_join"] == nil {
++		t.Fatal("text_join is missing from CLI executors")
++	}
++}
+diff --git a/examples/dojo-text-join.yaml b/examples/dojo-text-join.yaml
+new file mode 100644
+index 0000000..25ecd19
+--- /dev/null
++++ b/examples/dojo-text-join.yaml
+@@ -0,0 +1,16 @@
++# Course-only primitive: available after applying the native lab implementation.
++entrypoint: main
++workflows:
++  - name: main
++    steps:
++      - name: join
++        type: text_join
++        params:
++          items: [hello, world]
++          separator: /
++        register: joined
++      - name: verify
++        type: assert
++        that:
++          - joined.text == "hello/world"
++          - joined.count == 2
+diff --git a/pkg/engine/text_join_test.go b/pkg/engine/text_join_test.go
+new file mode 100644
+index 0000000..045d250
+--- /dev/null
++++ b/pkg/engine/text_join_test.go
+@@ -0,0 +1,78 @@
++package engine
++
++import (
++	"context"
++	"fmt"
++	"github.com/vokramd/markov/pkg/executor"
++	"github.com/vokramd/markov/pkg/parser"
++	"github.com/vokramd/markov/pkg/state"
++	"path/filepath"
++	"testing"
++)
++
++type countedTextJoin struct{ calls int }
++
++func (e *countedTextJoin) Execute(ctx context.Context, p map[string]any) (*executor.Result, error) {
++	e.calls++
++	return (&executor.TextJoin{}).Execute(ctx, p)
++}
++func TestTextJoinWorkflowAndResume(t *testing.T) {
++	file, err := parser.ParseFile(filepath.Join("..", "..", "examples", "dojo-text-join.yaml"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	ex := &countedTextJoin{}
++	eng, _ := newTestEngine(t, file, map[string]executor.Executor{"text_join": ex})
++	ctx := context.Background()
++	id, err := eng.Run(ctx, "", nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	saved, err := eng.store.GetStep(ctx, id, "main", "join")
++	if err != nil || saved == nil || saved.Status != state.StepCompleted {
++		t.Fatalf("missing completed checkpoint: %#v, %v", saved, err)
++	}
++	// Replay a completed executor step using the actual engine; restore its register without another call.
++	vars := map[string]any{}
++	if err = eng.executeStep(ctx, id, "main", file.Workflows[0].Steps[0], vars); err != nil {
++		t.Fatal(err)
++	}
++	out, ok := vars["joined"].(map[string]any)
++	if !ok || out["text"] != "hello/world" || ex.calls != 1 {
++		t.Fatalf("resume register=%#v calls=%d", vars, ex.calls)
++	}
++}
++
++type textJoinFailOnce struct{ calls int }
++
++func (e *textJoinFailOnce) Execute(ctx context.Context, p map[string]any) (*executor.Result, error) {
++	e.calls++
++	if e.calls == 1 {
++		return nil, fmt.Errorf("intentional fixture failure")
++	}
++	if p["message"] != "hello/world" {
++		return nil, fmt.Errorf("missing restored register: %v", p["message"])
++	}
++	return &executor.Result{Output: map[string]any{"ok": true}}, nil
++}
++func TestTextJoinPublicResumeAfterFailure(t *testing.T) {
++	wf := &parser.WorkflowFile{Entrypoint: "main", Workflows: []parser.Workflow{{Name: "main", Steps: []parser.Step{
++		{Name: "join", Type: "text_join", Params: map[string]any{"items": []any{"hello", "world"}, "separator": "/"}, Register: "joined"},
++		{Name: "later", Type: "shell_exec", Params: map[string]any{"message": "{{ joined.text }}"}},
++	}}}}
++	join := &countedTextJoin{}
++	later := &textJoinFailOnce{}
++	eng, _ := newTestEngine(t, wf, map[string]executor.Executor{"text_join": join, "shell_exec": later})
++	ctx := context.Background()
++	id, err := eng.Run(ctx, "", nil)
++	if err == nil {
++		t.Fatal("want fixture failure")
++	}
++	if err = eng.Resume(ctx, id); err != nil {
++		t.Fatal(err)
++	}
++	run, err := eng.store.GetRun(ctx, id)
++	if err != nil || run.Status != state.RunCompleted || join.calls != 1 || later.calls != 2 {
++		t.Fatalf("run=%#v err=%v join=%d later=%d", run, err, join.calls, later.calls)
++	}
++}
+diff --git a/pkg/executor/text_join.go b/pkg/executor/text_join.go
+new file mode 100644
+index 0000000..f4a9997
+--- /dev/null
++++ b/pkg/executor/text_join.go
+@@ -0,0 +1,14 @@
++package executor
++
++import (
++	"context"
++	"fmt"
++)
++
++type TextJoin struct{}
++
++var _ Executor = (*TextJoin)(nil)
++
++func (e *TextJoin) Execute(ctx context.Context, params map[string]any) (*Result, error) {
++	return nil, fmt.Errorf("TODO: implement text_join")
++}
+diff --git a/pkg/executor/text_join_test.go b/pkg/executor/text_join_test.go
+new file mode 100644
+index 0000000..f18b8f8
+--- /dev/null
++++ b/pkg/executor/text_join_test.go
+@@ -0,0 +1,48 @@
++package executor
++
++import (
++	"context"
++	"errors"
++	"testing"
++)
++
++func TestTextJoin(t *testing.T) {
++	cases := []struct {
++		name   string
++		params map[string]any
++		want   string
++		count  int
++		bad    bool
++	}{
++		{"default", map[string]any{"items": []any{"hello", "world"}}, "hello world", 2, false},
++		{"empty separator", map[string]any{"items": []any{"a", "b"}, "separator": ""}, "ab", 2, false},
++		{"whitespace", map[string]any{"items": []any{" a", "b "}, "separator": "/"}, " a/b ", 2, false},
++		{"empty list", map[string]any{"items": []any{}}, "", 0, false},
++		{"missing", nil, "", 0, true}, {"null", map[string]any{"items": nil}, "", 0, true},
++		{"scalar", map[string]any{"items": "a"}, "", 0, true},
++		{"mixed", map[string]any{"items": []any{"a", 1}}, "", 0, true},
++		{"bad separator", map[string]any{"items": []any{"a"}, "separator": false}, "", 0, true},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			r, e := (&TextJoin{}).Execute(context.Background(), tc.params)
++			if tc.bad {
++				if e == nil || r != nil {
++					t.Fatalf("want nil result and error, got %#v, %v", r, e)
++				}
++				return
++			}
++			if e != nil || r == nil || r.Error != nil || r.Output["text"] != tc.want || r.Output["count"] != tc.count {
++				t.Fatalf("got %#v, %v", r, e)
++			}
++		})
++	}
++}
++func TestTextJoinCancelled(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	r, e := (&TextJoin{}).Execute(ctx, nil)
++	if r != nil || !errors.Is(e, context.Canceled) {
++		t.Fatalf("got %#v, %v", r, e)
++	}
++}

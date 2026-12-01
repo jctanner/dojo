@@ -1,0 +1,6 @@
+This course lab contains patches against and adapted API shapes from Markov:
+https://github.com/vokramd/markov
+Revision: 718f611c2cba1b112d62382de6f2a63e1b7e94ba
+Markov is distributed under Apache License 2.0; see UPSTREAM-LICENSE.
+The text_join feature, fixtures, and course instructions are instructional changes.
+They have not been merged into or released by the upstream Markov project.

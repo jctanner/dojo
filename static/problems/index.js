@@ -1,9 +1,11 @@
+import { CORE_PROBLEMS } from './_core.js';
 import { GO_PROBLEMS } from './_go.js';
 import { ASYNCIO_PROBLEMS } from './_asyncio.js';
 import { MARKOV_PROBLEMS } from './_markov.js';
 // Problem catalog, in display order. Each directory holds problem.js plus
 // starter.workflow.js and solution.workflow.js (plain text, loaded on demand).
 export const SLUGS = [
+  ...CORE_PROBLEMS.map(p => p.slug),
   ...GO_PROBLEMS.map(p => p.slug),
   ...ASYNCIO_PROBLEMS.map(p => p.slug),
   ...MARKOV_PROBLEMS.map(p => p.slug),

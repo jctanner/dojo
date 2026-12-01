@@ -1,0 +1,29 @@
+package main
+
+import (
+	"fmt"
+)
+
+func Decode(params map[string]any) ([]string, string, error) {
+	raw, ok := params["items"].([]any)
+	if !ok || raw == nil {
+		return nil, "", fmt.Errorf("items must be a list of strings")
+	}
+	sep := " "
+	if value, exists := params["separator"]; exists {
+		var valid bool
+		sep, valid = value.(string)
+		if !valid {
+			return nil, "", fmt.Errorf("separator must be a string")
+		}
+	}
+	items := make([]string, len(raw))
+	for i, value := range raw {
+		text, ok := value.(string)
+		if !ok {
+			return nil, "", fmt.Errorf("items[%d] must be a string", i)
+		}
+		items[i] = text
+	}
+	return items, sep, nil
+}

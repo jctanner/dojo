@@ -15,6 +15,9 @@ fixtures and no API charges.
 [Go Basics for Markov Core Development](docs/go-course.md) adds fourteen Go
 exercises and seven readings, ending in an executor/store capstone. A local
 browser interpreter provides practice; native Go validation checks the fixtures.
+[Markov Core Development](docs/markov-core-course.md) follows with eight Go
+exercises and a downloadable native repository lab that implements, registers,
+and tests a real `text_join` primitive, including checkpoint/resume behavior.
 Existing exercise URLs, saved code, and completion history are preserved.
 
 Learn to create, run and debug Claude Code **workflow scripts**, the

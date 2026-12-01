@@ -421,7 +421,7 @@ async function renderProblem(slug, inCourse = false) {
     return `<li><b>${isMarkov ? `Requirement ${i + 1}` : i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
   }).join('');
   const views = {
-    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isGo ? 'Go' : isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
+    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isGo ? (problemMeta(slug).topic === 'markov-core' ? 'Markov Core' : 'Go') : isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
       <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category === 'Debug' ? 'Debug' : 'Build'}</span>
         ${solved().has(slug) ? '<span class="st-done">✓ Solved</span>' : ''}
         <div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>

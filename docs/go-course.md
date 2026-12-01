@@ -7,8 +7,7 @@ prior Go experience. They cover functions, slices, maps, type assertions, struct
 JSON tags, pointer receivers, error wrapping, defer, interfaces, context,
 goroutines, channels, mutexes, validation, and an executor/store capstone.
 Readings also introduce packages/modules, native table-driven tests, formatting,
-and the race detector. The Markov core-development course is a future course;
-this release prepares for it rather than claiming to implement it.
+and the race detector. Continue at `#/courses/markov-core-development` for the native Markov executor lab.
 
 Markov examples and source links use inspected commit
 `718f611c2cba1b112d62382de6f2a63e1b7e94ba`. Relevant boundaries are

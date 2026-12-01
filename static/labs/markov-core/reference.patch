@@ -1,0 +1,349 @@
+diff --git a/cmd/markov/main.go b/cmd/markov/main.go
+index d771332..7518487 100644
+--- a/cmd/markov/main.go
++++ b/cmd/markov/main.go
+@@ -827,6 +827,7 @@ func openShellConfig(wf *parser.WorkflowFile) openshell.Config {
+ 
+ func buildExecutors(wf *parser.WorkflowFile) (map[string]executor.Executor, error) {
+ 	executors := map[string]executor.Executor{
++		"text_join":        &executor.TextJoin{},
+ 		"shell_exec":       executor.NewShellExec(),
+ 		"script_exec":      executor.NewScriptExec(),
+ 		"write_file":       executor.NewWriteFile(),
+diff --git a/cmd/markov/text_join_test.go b/cmd/markov/text_join_test.go
+new file mode 100644
+index 0000000..b0a476b
+--- /dev/null
++++ b/cmd/markov/text_join_test.go
+@@ -0,0 +1,20 @@
++package main
++
++import (
++	"github.com/vokramd/markov/pkg/parser"
++	"path/filepath"
++	"testing"
++)
++
++func TestTextJoinCLIRegistration(t *testing.T) {
++	old := flagKubeconfig
++	flagKubeconfig = filepath.Join(t.TempDir(), "absent-kubeconfig")
++	defer func() { flagKubeconfig = old }()
++	executors, err := buildExecutors(&parser.WorkflowFile{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if executors["text_join"] == nil {
++		t.Fatal("text_join is missing from CLI executors")
++	}
++}
+diff --git a/docs/README.md b/docs/README.md
+index 2486c4a..3776371 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -25,7 +25,7 @@ New to markov? Start here:
+ Complete, field-by-field documentation for the markov YAML DSL:
+ 
+ - [Workflow File Schema](reference/workflow-file.md) — top-level fields, workflow, step, rule, artifact, and step_type schemas
+-- [Step Types](reference/step-types.md) — all 26 built-in types: `shell_exec`, `script_exec`, `write_file`, `claude`, `codex`, `ansible_playbook`, `ansible`, `prompt`, `k8s_job`, `k8s_job_wait`, `http_request`, `jev`, `gate`, `set_fact`, `load_artifact`, `assert`, `reload_workflow`, `codify`, the `openshell_*` family (`openshell_build`, `openshell_create`, `openshell_upload`, `openshell_exec`, `openshell_download`, `openshell_delete`, `openshell_provider`), and the reserved `llm_invoke`
++- [Step Types](reference/step-types.md) — all 27 built-in types: `text_join` (course lab), `shell_exec`, `script_exec`, `write_file`, `claude`, `codex`, `ansible_playbook`, `ansible`, `prompt`, `k8s_job`, `k8s_job_wait`, `http_request`, `jev`, `gate`, `set_fact`, `load_artifact`, `assert`, `reload_workflow`, `codify`, the `openshell_*` family (`openshell_build`, `openshell_create`, `openshell_upload`, `openshell_exec`, `openshell_download`, `openshell_delete`, `openshell_provider`), and the reserved `llm_invoke`
+ - [Custom Step Types](reference/custom-step-types.md) — defining reusable step types with base/job/defaults/params
+ - [Template Engine](reference/template-engine.md) — Pongo2 templates, filters, expressions, and type coercion
+ - [Rule Engine](reference/rule-engine.md) — rules, gates, condition syntax, FactStore, and Grule evaluation
+diff --git a/docs/concepts.md b/docs/concepts.md
+index a1969bb..2b0fc0b 100644
+--- a/docs/concepts.md
++++ b/docs/concepts.md
+@@ -17,6 +17,7 @@ Every step has a `type` that determines what it does. Markov provides these prim
+ 
+ | Type | Purpose |
+ |------|---------|
++| `text_join` | Join a list of strings without side effects (course lab) |
+ | `shell_exec` | Run a shell command |
+ | `script_exec` | Run an inline or repository script through an interpreter |
+ | `write_file` | Write content to a file on the runner |
+diff --git a/docs/reference/step-types.md b/docs/reference/step-types.md
+index 00fa252..0652e65 100644
+--- a/docs/reference/step-types.md
++++ b/docs/reference/step-types.md
+@@ -2047,3 +2047,33 @@ This type is recognized by the parser as a valid primitive, so workflow YAML ref
+     command: ./bin/page billing "{{ ticket.id }}"
+ ```
+ {% endraw %}
++
++
++## text_join
++
++Course lab primitive: join strings without network, process, or filesystem effects.
++
++| Parameter | Required | Description |
++| --- | --- | --- |
++| `items` | Yes | List of strings; an empty list is allowed. |
++| `separator` | No | String, default one space; an explicit empty string joins directly. |
++
++Output contains `text` (joined string) and `count` (number of items).
++Strings are preserved exactly. Cancellation is checked before parameter validation.
++
++### Failure Conditions
++
++Missing/null/non-list `items`, any non-string item, a non-string `separator`,
++or an already-cancelled context returns an error. No partial result is returned.
++The engine still enforces its normal output limit and failure policies.
++
++### Example
++
++```yaml
++- name: join
++  type: text_join
++  params:
++    items: [hello, world]
++    separator: /
++  register: joined
++```
+diff --git a/examples/dojo-text-join.yaml b/examples/dojo-text-join.yaml
+new file mode 100644
+index 0000000..25ecd19
+--- /dev/null
++++ b/examples/dojo-text-join.yaml
+@@ -0,0 +1,16 @@
++# Course-only primitive: available after applying the native lab implementation.
++entrypoint: main
++workflows:
++  - name: main
++    steps:
++      - name: join
++        type: text_join
++        params:
++          items: [hello, world]
++          separator: /
++        register: joined
++      - name: verify
++        type: assert
++        that:
++          - joined.text == "hello/world"
++          - joined.count == 2
+diff --git a/pkg/engine/text_join_test.go b/pkg/engine/text_join_test.go
+new file mode 100644
+index 0000000..045d250
+--- /dev/null
++++ b/pkg/engine/text_join_test.go
+@@ -0,0 +1,78 @@
++package engine
++
++import (
++	"context"
++	"fmt"
++	"github.com/vokramd/markov/pkg/executor"
++	"github.com/vokramd/markov/pkg/parser"
++	"github.com/vokramd/markov/pkg/state"
++	"path/filepath"
++	"testing"
++)
++
++type countedTextJoin struct{ calls int }
++
++func (e *countedTextJoin) Execute(ctx context.Context, p map[string]any) (*executor.Result, error) {
++	e.calls++
++	return (&executor.TextJoin{}).Execute(ctx, p)
++}
++func TestTextJoinWorkflowAndResume(t *testing.T) {
++	file, err := parser.ParseFile(filepath.Join("..", "..", "examples", "dojo-text-join.yaml"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	ex := &countedTextJoin{}
++	eng, _ := newTestEngine(t, file, map[string]executor.Executor{"text_join": ex})
++	ctx := context.Background()
++	id, err := eng.Run(ctx, "", nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	saved, err := eng.store.GetStep(ctx, id, "main", "join")
++	if err != nil || saved == nil || saved.Status != state.StepCompleted {
++		t.Fatalf("missing completed checkpoint: %#v, %v", saved, err)
++	}
++	// Replay a completed executor step using the actual engine; restore its register without another call.
++	vars := map[string]any{}
++	if err = eng.executeStep(ctx, id, "main", file.Workflows[0].Steps[0], vars); err != nil {
++		t.Fatal(err)
++	}
++	out, ok := vars["joined"].(map[string]any)
++	if !ok || out["text"] != "hello/world" || ex.calls != 1 {
++		t.Fatalf("resume register=%#v calls=%d", vars, ex.calls)
++	}
++}
++
++type textJoinFailOnce struct{ calls int }
++
++func (e *textJoinFailOnce) Execute(ctx context.Context, p map[string]any) (*executor.Result, error) {
++	e.calls++
++	if e.calls == 1 {
++		return nil, fmt.Errorf("intentional fixture failure")
++	}
++	if p["message"] != "hello/world" {
++		return nil, fmt.Errorf("missing restored register: %v", p["message"])
++	}
++	return &executor.Result{Output: map[string]any{"ok": true}}, nil
++}
++func TestTextJoinPublicResumeAfterFailure(t *testing.T) {
++	wf := &parser.WorkflowFile{Entrypoint: "main", Workflows: []parser.Workflow{{Name: "main", Steps: []parser.Step{
++		{Name: "join", Type: "text_join", Params: map[string]any{"items": []any{"hello", "world"}, "separator": "/"}, Register: "joined"},
++		{Name: "later", Type: "shell_exec", Params: map[string]any{"message": "{{ joined.text }}"}},
++	}}}}
++	join := &countedTextJoin{}
++	later := &textJoinFailOnce{}
++	eng, _ := newTestEngine(t, wf, map[string]executor.Executor{"text_join": join, "shell_exec": later})
++	ctx := context.Background()
++	id, err := eng.Run(ctx, "", nil)
++	if err == nil {
++		t.Fatal("want fixture failure")
++	}
++	if err = eng.Resume(ctx, id); err != nil {
++		t.Fatal(err)
++	}
++	run, err := eng.store.GetRun(ctx, id)
++	if err != nil || run.Status != state.RunCompleted || join.calls != 1 || later.calls != 2 {
++		t.Fatalf("run=%#v err=%v join=%d later=%d", run, err, join.calls, later.calls)
++	}
++}
+diff --git a/pkg/executor/text_join.go b/pkg/executor/text_join.go
+new file mode 100644
+index 0000000..87c071f
+--- /dev/null
++++ b/pkg/executor/text_join.go
+@@ -0,0 +1,46 @@
++package executor
++
++import (
++	"context"
++	"fmt"
++	"strings"
++)
++
++type TextJoin struct{}
++
++func decodeTextJoinParams(params map[string]any) ([]string, string, error) {
++	raw, ok := params["items"].([]any)
++	if !ok || raw == nil {
++		return nil, "", fmt.Errorf("items must be a list of strings")
++	}
++	sep := " "
++	if value, exists := params["separator"]; exists {
++		var valid bool
++		sep, valid = value.(string)
++		if !valid {
++			return nil, "", fmt.Errorf("separator must be a string")
++		}
++	}
++	items := make([]string, len(raw))
++	for i, value := range raw {
++		text, ok := value.(string)
++		if !ok {
++			return nil, "", fmt.Errorf("items[%d] must be a string", i)
++		}
++		items[i] = text
++	}
++	return items, sep, nil
++}
++
++func (e *TextJoin) Execute(ctx context.Context, params map[string]any) (*Result, error) {
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	items, sep, err := decodeTextJoinParams(params)
++	if err != nil {
++		return nil, err
++	}
++	return &Result{Output: map[string]any{"text": strings.Join(items, sep), "count": len(items)}}, nil
++}
++
++var _ Executor = (*TextJoin)(nil)
+diff --git a/pkg/executor/text_join_test.go b/pkg/executor/text_join_test.go
+new file mode 100644
+index 0000000..f18b8f8
+--- /dev/null
++++ b/pkg/executor/text_join_test.go
+@@ -0,0 +1,48 @@
++package executor
++
++import (
++	"context"
++	"errors"
++	"testing"
++)
++
++func TestTextJoin(t *testing.T) {
++	cases := []struct {
++		name   string
++		params map[string]any
++		want   string
++		count  int
++		bad    bool
++	}{
++		{"default", map[string]any{"items": []any{"hello", "world"}}, "hello world", 2, false},
++		{"empty separator", map[string]any{"items": []any{"a", "b"}, "separator": ""}, "ab", 2, false},
++		{"whitespace", map[string]any{"items": []any{" a", "b "}, "separator": "/"}, " a/b ", 2, false},
++		{"empty list", map[string]any{"items": []any{}}, "", 0, false},
++		{"missing", nil, "", 0, true}, {"null", map[string]any{"items": nil}, "", 0, true},
++		{"scalar", map[string]any{"items": "a"}, "", 0, true},
++		{"mixed", map[string]any{"items": []any{"a", 1}}, "", 0, true},
++		{"bad separator", map[string]any{"items": []any{"a"}, "separator": false}, "", 0, true},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			r, e := (&TextJoin{}).Execute(context.Background(), tc.params)
++			if tc.bad {
++				if e == nil || r != nil {
++					t.Fatalf("want nil result and error, got %#v, %v", r, e)
++				}
++				return
++			}
++			if e != nil || r == nil || r.Error != nil || r.Output["text"] != tc.want || r.Output["count"] != tc.count {
++				t.Fatalf("got %#v, %v", r, e)
++			}
++		})
++	}
++}
++func TestTextJoinCancelled(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	r, e := (&TextJoin{}).Execute(ctx, nil)
++	if r != nil || !errors.Is(e, context.Canceled) {
++		t.Fatalf("got %#v, %v", r, e)
++	}
++}
+diff --git a/pkg/parser/parser.go b/pkg/parser/parser.go
+index 6642714..e5b9166 100644
+--- a/pkg/parser/parser.go
++++ b/pkg/parser/parser.go
+@@ -526,6 +526,7 @@ func checkGlobalWrites(wf *WorkflowFile, workflowName string, s Step) error {
+ }
+ 
+ var primitives = map[string]bool{
++	"text_join":          true,
+ 	"jev":                true,
+ 	"k8s_job":            true,
+ 	"k8s_job_wait":       true,
+diff --git a/pkg/schema/schema.go b/pkg/schema/schema.go
+index 67d82c9..6da266f 100644
+--- a/pkg/schema/schema.go
++++ b/pkg/schema/schema.go
+@@ -93,6 +93,7 @@ func params(types ...StepType) []StepType { return types }
+ // schema test fails when a parameter here is missing from the docs, or a built-in type is missing here.
+ func stepTypes() []StepType {
+ 	return params(
++		StepType{Name: "text_join", Inputs: "params", Summary: "Join a list of strings without side effects.", Params: []Param{req("items", "List of strings"), p("separator", "Separator; defaults to one space")}},
+ 		StepType{Name: "shell_exec", Inputs: "params", Summary: "Run a shell command.", Params: []Param{req("command", "Shell command to execute"), p("live_output", "Report each output line as output progress while it runs")}},
+ 		StepType{Name: "script_exec", Inputs: "params", Summary: "Run an inline script or a script from scripts/.", Params: []Param{
+ 			req("interpreter", "Interpreter executable, such as python3 or bash"), p("content", "Inline script body (or path)"), p("path", "Script path relative to the workflow scripts/ directory (or content)"),
+diff --git a/pkg/schema/schema_test.go b/pkg/schema/schema_test.go
+index b364b53..609b573 100644
+--- a/pkg/schema/schema_test.go
++++ b/pkg/schema/schema_test.go
+@@ -130,6 +130,7 @@ func TestParametersAreDocumentedAndStepFieldsExist(t *testing.T) {
+ // executorFiles maps each source file that reads step params to the step types it implements.
+ // A new executor file must be added here, or the code-vs-schema test fails.
+ var executorFiles = map[string][]string{
++	"../executor/text_join.go":    {"text_join"},
+ 	"../executor/shell_exec.go":   {"shell_exec"},
+ 	"../executor/script_exec.go":  {"script_exec"},
+ 	"../executor/write_file.go":   {"write_file"},
