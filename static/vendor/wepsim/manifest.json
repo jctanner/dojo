@@ -39,8 +39,12 @@
       "sha256": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d"
     },
     "source.tar.gz": {
-      "upstream": "git archive: src devel external repo docs LICENSE.md README.md package.json package-lock.json webpack.config.mjs",
-      "sha256": "29666cce33bfbfb3151158b5561048c43eb05fd43970b107d1c4480aed96ebcd"
+      "upstream": "git archive: src devel external repo docs images/fire.gif LICENSE.md README.md package.json package-lock.json webpack.config.mjs",
+      "sha256": "d9314012db48269944858ef40515ae295990fee6b5682939a210c77023846617"
+    },
+    "../../images/fire.gif": {
+      "upstream": "ws_dist/images/fire.gif",
+      "sha256": "f72e96b1d459e972e2090d4c7d016eacc7464be5eeaa0226ec8cf11a8f51697a"
     }
   }
 }

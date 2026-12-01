@@ -28,9 +28,12 @@ The source archive was created with:
 ```sh
 git -C PATH_TO_PINNED_WEPSIM archive --format=tar.gz \
   --output=ABSOLUTE_OUTPUT_PATH HEAD \
-  src devel external repo docs LICENSE.md README.md \
+  src devel external repo docs images/fire.gif LICENSE.md README.md \
   package.json package-lock.json webpack.config.mjs
 ```
+
+The original processor SVG also references `/images/fire.gif` for bus-contention
+indication; that upstream asset is distributed at its expected path.
 
 The adapter is original Dojo code in `static/labs/assembly/lab.js`. It calls
 `ws.simcore_init(false)`, selects `ep`, loads fixed firmware, and compiles the
