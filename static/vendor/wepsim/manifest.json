@@ -1,0 +1,46 @@
+{
+  "repository": "https://github.com/wepsim/wepsim",
+  "commit": "6724993b20ee2afc60741ff2e60082431e06aa8e",
+  "files": {
+    "engine.js": {
+      "upstream": "ws_dist/min.wepsim_web.js",
+      "sha256": "0581803de9ba6de1faa035632a2b39558180b5207f57df1f11ae9632a7227af9"
+    },
+    "jquery.min.js": {
+      "upstream": "ws_dist/external/jquery.min.js",
+      "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+    },
+    "processor.svg": {
+      "upstream": "ws_dist/repo/hardware/ep/images/processor.svg",
+      "sha256": "1f5238f11e93d7664fbd3bda2f2bb86f52c92ced7f396cc9e58837718b0de51a"
+    },
+    "controlunit.svg": {
+      "upstream": "ws_dist/repo/hardware/ep/images/controlunit.svg",
+      "sha256": "d93c6644547a54e7575a392531b9ee5e536fb596017b764633172b81a202f3cd"
+    },
+    "firmware.mc": {
+      "upstream": "ws_dist/repo/microcode/mips/ep_sig1_base.mc",
+      "sha256": "f115a2c1b03e24a111665237b649e8a801ac920105d31d654bdf78f83e7eee87"
+    },
+    "LICENSE.md": {
+      "upstream": "LICENSE.md",
+      "sha256": "446e755fae55ff034bbb21be44670b5f116c2b2667947e7036f2bfe6632539a8"
+    },
+    "GPL-LICENSE.txt": {
+      "upstream": "docs/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "WEPSIM-TEAM.md": {
+      "upstream": "docs/WEPSIM-TEAM.md",
+      "sha256": "f914b20882f8305eae5fe3e75fc493f8bb6101514c19e311c611c6f128d57367"
+    },
+    "JQUERY-LICENSE.txt": {
+      "upstream": "https://raw.githubusercontent.com/jquery/jquery/3.7.1/LICENSE.txt",
+      "sha256": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d"
+    },
+    "source.tar.gz": {
+      "upstream": "git archive: src devel external repo docs LICENSE.md README.md package.json package-lock.json webpack.config.mjs",
+      "sha256": "29666cce33bfbfb3151158b5561048c43eb05fd43970b107d1c4480aed96ebcd"
+    }
+  }
+}

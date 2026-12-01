@@ -16,7 +16,8 @@ for (const course of COURSES) {
   assert(topics.has(course.topic)); unique(course.modules.map(m => m.id)); unique(lessonsOf(course).map(l => l.id));
   for (const prerequisite of course.prerequisites) assert(COURSES.some(c => c.id === prerequisite));
   for (const lesson of lessonsOf(course)) {
-    assert(['reading','video','exercise','design'].includes(lesson.kind));
+    assert(['reading','video','exercise','design','cpu-lab'].includes(lesson.kind));
+    if (lesson.kind === 'cpu-lab') assert(['arithmetic','memory','branch'].includes(lesson.lab));
     if (lesson.kind === 'exercise') assert(problems.has(lesson.problem));
     if (lesson.kind === 'design') {
       assert(lesson.body.length > 100);

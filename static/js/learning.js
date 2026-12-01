@@ -1,3 +1,4 @@
+import { mountCpuLab } from './cpu-lab.js';
 import { TOPICS, COURSES, SETS, lessonsOf, lessonHref, lessonDone, nextLesson, problemMeta, youtubeEmbed } from '../curriculum/index.js';
 import { store } from './account.js';
 import { renderProgramSummary, coursePrograms } from './programs.js';
@@ -20,7 +21,7 @@ export function renderHome(view, browse = false, topicId = null) {
   return true;
 }
 function outline(course, all, active) {
-  return course.modules.map(m => `<section><h3>${esc(m.title)}</h3><ol>${m.lessons.map(l => `<li><a href="${lessonHref(course,l)}" ${active === l.id ? 'aria-current="step"' : ''}><span>${lessonDone(course,l,store) ? '✓ ' : ''}${esc(l.title || all.find(p => p.slug === l.problem)?.title)}</span><small>${esc(l.kind)}</small></a></li>`).join('')}</ol></section>`).join('');
+  return course.modules.map(m => `<section><h3>${esc(m.title)}</h3><ol>${m.lessons.map(l => `<li><a href="${lessonHref(course,l)}" ${active === l.id ? 'aria-current="step"' : ''}><span>${lessonDone(course,l,store) ? '✓ ' : ''}${esc(l.title || all.find(p => p.slug === l.problem)?.title)}</span><small>${esc(l.kind === 'cpu-lab' ? 'CPU lab' : l.kind)}</small></a></li>`).join('')}</ol></section>`).join('');
 }
 export async function renderCourse(view, courseId, lessonId, all, renderProblem) {
   const course = COURSES.find(c => c.id === courseId);
@@ -41,9 +42,13 @@ export async function renderCourse(view, courseId, lessonId, all, renderProblem)
     await renderProblem(lesson.problem, true);
     workspace = view.querySelector('.workspace');
   }
-  view.innerHTML = `<div class="course-shell ${workspace ? 'exercise-lesson' : ''}"><aside class="lesson-outline"><a href="#/courses/${course.id}">Course overview</a>${outline(course,all,lesson.id)}</aside><section class="lesson-main"><div class="lesson-heading"><div>${crumb}</div>${course.topic === 'claude-workflows' ? '<p class="topic-tools"><a href="#/learn">Workflow reference</a> · <a href="#/playground">Workflow playground</a></p>' : ''}${controls}</div><div class="lesson-content"></div></section></div>`;
+  view.innerHTML = `<div class="course-shell ${workspace ? 'exercise-lesson' : lesson.kind === 'cpu-lab' ? 'cpu-lesson' : ''}"><aside class="lesson-outline"><a href="#/courses/${course.id}">Course overview</a>${outline(course,all,lesson.id)}</aside><section class="lesson-main"><div class="lesson-heading"><div>${crumb}</div>${course.topic === 'claude-workflows' ? '<p class="topic-tools"><a href="#/learn">Workflow reference</a> · <a href="#/playground">Workflow playground</a></p>' : ''}${controls}</div><div class="lesson-content"></div></section></div>`;
   const body = view.querySelector('.lesson-content');
   if (workspace) body.append(workspace);
+  else if (lesson.kind === 'cpu-lab') {
+    body.innerHTML = `<article class="lesson-reading"><span class="eyebrow">Interactive CPU lab</span><h1>${esc(lesson.title)}</h1><p class="lesson-prose">${esc(lesson.body)}</p></article>`;
+    mountCpuLab(body,course,lesson,view);
+  }
   else {
     const responseKey = `response:${course.id}:${lesson.id}`;
     body.innerHTML = `<article class="lesson-reading"><span class="eyebrow">${esc(lesson.kind === 'design' ? 'Design review · self-assessed' : lesson.kind+' lesson')}</span><h1>${esc(lesson.title)}</h1>${lesson.video ? `<div class="video-placeholder"><p>Load this lecture from YouTube when you’re ready.</p><button class="btn" id="load-video">Load video</button></div>` : ''}<p class="lesson-prose">${esc(lesson.body)}</p>${lesson.code ? `<pre><code>${esc(lesson.code)}</code></pre>` : ''}${lesson.resources?.length ? `<ul>${lesson.resources.map(r => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a></li>`).join('')}</ul>` : ''}${lesson.kind === 'design' ? `<h2>Your reasoning</h2><label for="design-response">State assumptions, work through examples, and explain tradeoffs.</label><textarea id="design-response" class="design-response" rows="12" maxlength="12000" placeholder="Requirements, assumptions, proposed approach, counterexamples, and tradeoffs…">${esc(store.get(responseKey,''))}</textarea><p class="muted" id="response-status" aria-live="polite">Your draft saves with your progress as you type. No model calls or automatic grading.</p><h2>Self-review rubric</h2><ul class="design-rubric">${lesson.rubric.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}<button class="btn primary" id="complete-lesson">${lessonDone(course,lesson,store) ? 'Mark incomplete' : lesson.kind === 'design' ? 'Mark reviewed' : 'Mark complete'}</button><p class="muted">${lesson.kind === 'design' ? 'Completion records your self-review, not a correctness score. Compare your response against each rubric item before marking reviewed.' : lesson.kind === 'video' ? 'Watching a video does not automatically mark this lesson complete.' : 'Mark this reading complete when you’re ready to move on.'}</p></article>`;

@@ -1,0 +1,5 @@
+WepSIM engine, EP diagrams, and MIPS-like microcode: Copyright 2015-2026 The WepSIM team. LGPL-3.0-or-later. See LICENSE.md, GPL-LICENSE.txt, and WEPSIM-TEAM.md. Unmodified files pinned in manifest.json.
+
+jQuery 3.7.1: Copyright OpenJS Foundation and other contributors. MIT license; header preserved in jquery.min.js; full terms in JQUERY-LICENSE.txt. https://jquery.org/license/
+
+Corresponding WepSIM sources and build inputs are provided in source.tar.gz. Rebuild instructions: devel/README.md, devel/mk_dist.sh, webpack.config.mjs. The application loads engine.js separately; it may be replaced by a compatible modified build. Dojo integration code lives in /labs/assembly and /js/cpu-lab.js, separate from WepSIM. No WepSIM source modifications were made.

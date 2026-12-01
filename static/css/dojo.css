@@ -347,3 +347,10 @@ table.users td.actions .btn + .btn { margin-left: 8px; }
 .capstone-checklist label { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; cursor: pointer; }
 .capstone-checklist input { margin-top: 6px; flex: 0 0 auto; accent-color: var(--accent); }
 .program-page { overflow-wrap: anywhere; }
+
+/* The CPU lab reports its content height so the page owns vertical scrolling. */
+.cpu-lab-frame { display:block; width:100%; height:1600px; border:1px solid var(--border, #344456); border-radius:8px; }
+
+.course-shell.cpu-lesson { height:auto; align-items:start; }
+.cpu-lesson .lesson-content { overflow:visible; }
+.cpu-lesson .lesson-outline { overflow:visible; }

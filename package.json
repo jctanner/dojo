@@ -2,6 +2,6 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node tests/check-runtime.mjs && node tests/check-problems.mjs && node tests/check-curriculum.mjs && node tests/check-foundations.mjs && node tests/check-fullsend.mjs && node tests/check-programs.mjs && node tests/check-markov.mjs"
+    "test": "node tests/check-runtime.mjs && node tests/check-problems.mjs && node tests/check-curriculum.mjs && node tests/check-foundations.mjs && node tests/check-fullsend.mjs && node tests/check-programs.mjs && node tests/check-markov.mjs && node tests/check-assembly.mjs"
   }
 }

@@ -1,3 +1,4 @@
+import { ASSEMBLY_COURSE } from './assembly.js';
 import { FULLSEND_COURSE, FULLSEND_SETS } from './fullsend.js';
 import { FOUNDATION_COURSES, FOUNDATION_SETS } from './foundations.js';
 import { PATTERN_COURSE, PATTERN_SETS } from './patterns.js';
@@ -7,6 +8,7 @@ import { ASYNCIO_COURSE, ASYNCIO_SETS } from './asyncio.js';
 import { MARKOV_COURSE, MARKOV_SETS } from './markov.js';
 // Stable IDs are also progress keys. Courses and sets reference problems; never copy them.
 export const TOPICS = [
+  { id: 'computer-architecture', title: 'Computer Architecture', summary: 'Connect assembly instructions to registers, control signals, and memory in an interactive CPU.' },
   { id: 'fullsend', title: 'Fullsend', summary: 'Read the platform and agent code, trace real contracts, and debug across repository boundaries.' },
   { id: 'engineering-foundations', title: 'Engineering Foundations', summary: 'Eleven connected courses in computer science, systems, mathematics, and machine learning. Practice calculations, find counterexamples, and defend design decisions.' },
   { id: 'software-design', title: 'Software Design', summary: 'Understand design vocabulary and make deliberate, testable choices.' },
@@ -32,7 +34,7 @@ export const SETS = [...FULLSEND_SETS,...FOUNDATION_SETS,...PATTERN_SETS,...CORE
   ...workflowModules.map(m => ({ ...m, id: `workflows-${m.id}`, topic: 'claude-workflows' }))];
 const modules = groups => groups.map(m => ({ id: m.id, title: m.title,
   lessons: m.problems.map(problem => ({ id: problem, kind: 'exercise', problem })) }));
-export const COURSES = [FULLSEND_COURSE,...FOUNDATION_COURSES,PATTERN_COURSE,CORE_COURSE,GO_COURSE,ASYNCIO_COURSE,MARKOV_COURSE,
+export const COURSES = [ASSEMBLY_COURSE,FULLSEND_COURSE,...FOUNDATION_COURSES,PATTERN_COURSE,CORE_COURSE,GO_COURSE,ASYNCIO_COURSE,MARKOV_COURSE,
   { id: 'javascript-for-python', topic: 'javascript', title: 'JavaScript for Python Developers',
     summary: 'Translate familiar Python habits into confident JavaScript. Practice functions, collections, errors, and promises.',
     prerequisites: [], modules: [{ id: 'welcome', title: 'Start here', lessons: [{ id: 'welcome', kind: 'reading', title: 'How to use this course',

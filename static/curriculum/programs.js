@@ -8,7 +8,7 @@ export const PROGRAMS = [
     summary: 'Reason about algorithms, software structure, execution, and concurrent work.',
     outcomes: ['Explain correctness and computational cost.', 'Choose design patterns with explicit tradeoffs.', 'Diagnose memory, scheduling, and concurrency failures.'],
     courses: ['discrete-math', 'algorithms-foundations', 'design-patterns', 'computer-systems', 'concurrency-correctness'],
-    electives: ['go-basics-markov', 'python-asyncio-agents'],
+    electives: ['go-basics-markov', 'python-asyncio-agents', 'assembly-hardware'],
     capstone: { title: 'Build a bounded job scheduler',
       brief: 'Implement a dependency-aware scheduler in a language you know. Define ready work, reject cycles, bound concurrency, and handle failed jobs. Include a short design note and tests. Use local deterministic jobs; model calls are not required.',
       criteria: [
@@ -68,7 +68,7 @@ export const PROGRAMS = [
     summary: 'Connect mathematical reasoning and model evaluation to execution and performance.',
     outcomes: ['Explain uncertainty, gradients, and model evaluation.', 'Recognize leakage and numerical instability.', 'Build bottleneck hypotheses and distinguish models from hardware measurements.'],
     courses: ['discrete-math', 'probability-statistics', 'linear-algebra-optimization', 'machine-learning-foundations', 'computer-systems', 'concurrency-correctness', 'performance-gpu'],
-    electives: ['algorithms-foundations', 'distributed-systems'],
+    electives: ['algorithms-foundations', 'distributed-systems', 'assembly-hardware'],
     capstone: { title: 'Evaluate and profile a small prediction service',
       brief: 'Build a small prediction or retrieval pipeline with a simple baseline. Evaluate it on held-out data and profile a representative workload. A CPU implementation is sufficient; GPU measurements are optional and must identify actual hardware.',
       criteria: [
