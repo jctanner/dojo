@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `c911537595f13cc4e05a3d5c69c949182dd7e5a4`; release `/opt/dojo/releases/c911537`.
+- Current Dojo source: `7fb20d9d3226d5b79d80479f5e1f20a8974c59a3`; release `/opt/dojo/releases/7fb20d9`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -511,3 +511,40 @@ Static-only offline image
 `c78d2cce9f30c0a0c42e686726e2bd01d6513560cc6817094c6281d94943c415`
 activated as `c911537`; rollback release is `2e940b0`. The served program module
 matched the tested source hash, and HTTPS health returned 200.
+
+## Interactive assembly CPU prototype (2026-12-01)
+
+Source `7fb20d9d3226d5b79d80479f5e1f20a8974c59a3` adds the five-lesson course
+`https://dojo.tailcb82af.ts.net/#/courses/assembly-hardware`: a model introduction,
+three checked WepSIM labs, and a self-assessed explanation review. Required
+program progress is unchanged; Software Engineering Foundations and ML Systems
+Foundations list it as an elective. See `docs/assembly-cpu-lab.md`.
+
+WepSIM is pinned to `6724993b20ee2afc60741ff2e60082431e06aa8e`, using the
+32-bit EP and fully microcoded MIPS-like teaching firmware. The engine, SVG
+diagrams, firmware, licenses, and corresponding source archive are served
+locally. This is a register-transfer/control-signal model, not LEGv8 or a
+transistor/timing simulator. There are no model calls or new backend endpoints.
+Drafts and accepted results use the existing account progress store. CPU lessons
+size the embedded lab to its content and use document scrolling.
+
+Static-only offline image
+`36c5d89dbb098b2ab63e62a5d7d954d8daf4a38fd312c5a3ca4732b08ca7ff8e`
+activated as `7fb20d9`; rollback release is `c911537`. Disk had 5.3 GiB free
+before the build. Runtime, account data, networking, and credential configuration
+were unchanged. No reboot was needed for this static-assets release.
+
+Validation: full npm test passed, including all 187 existing exercise checks
+and new grading, bounded-source, elective-membership, and vendor-hash checks.
+Browser tests ran all three actual CPU reference programs successfully and
+rejected their starters. They verified saved drafts/completion after reload,
+highlighted SVG wires, desktop/mobile layout and document scrolling, invalid
+assembly, rejected allocation directives, and the 4,096-cycle infinite-loop
+limit. The committed optional browser test is `tests/check-assembly-browser.cjs`.
+
+After activation, 22 served assets matched local hashes, including the engine,
+firmware, diagrams, source archive, and license files. HTTPS health returned 200;
+unauthenticated API access returned 401. All three deployed CPU solutions passed
+through the real engine; the progress bridge credited 3/5 lessons in an in-memory
+test store and ignored messages from a wrong source window. Both elective links
+rendered. These live checks used no production account credentials or writes.
