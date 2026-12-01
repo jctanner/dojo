@@ -1,0 +1,13 @@
+[Unit]
+Description=Dojo guest ingress firewall
+Before=podman.service
+After=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/dojo/private.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
