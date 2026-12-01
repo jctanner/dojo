@@ -1,5 +1,6 @@
 import { TOPICS, COURSES, SETS, lessonsOf, lessonHref, lessonDone, nextLesson, problemMeta, youtubeEmbed } from '../curriculum/index.js';
 import { store } from './account.js';
+import { renderProgramSummary, coursePrograms } from './programs.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const topicOf = c => TOPICS.find(t => t.id === c.topic);
 const progress = c => `${lessonsOf(c).filter(l => lessonDone(c,l,store)).length} / ${lessonsOf(c).length} lessons complete`;
@@ -10,6 +11,7 @@ export function renderHome(view, browse = false, topicId = null) {
   const recent = COURSES.find(c => c.id === store.get('learning:lastCourse', null));
   view.innerHTML = `<div class="list-page learning-page"><div class="hero"><h1>${esc(topic?.title || (browse ? 'Browse courses' : 'Learn by doing'))}</h1><p>${esc(topic?.summary || 'Follow a guided course or pick a focused practice set. Your work and progress travel with you.')}</p></div>
     ${!browse && !topic && recent ? `<section class="resume"><span class="eyebrow">Continue learning</span><h2>${esc(recent.title)}</h2><p>${progress(recent)}</p><a class="btn primary" href="${lessonHref(recent, lessonsOf(recent).find(l => l.id === store.get(`learning:last:${recent.id}`, '')) || nextLesson(recent,store))}">Resume lesson</a></section>` : ''}
+    ${!browse && !topic ? renderProgramSummary() : ''}
     <nav class="topic-links" aria-label="Topics">${TOPICS.map(t => `<a class="chip" href="#/topics/${t.id}" ${t.id === topicId ? 'aria-current="page"' : ''}>${esc(t.title)}</a>`).join('')}</nav>
     ${topic?.id === 'engineering-foundations' ? `<section class="foundations-path"><h2>Choose a route through the foundations</h2><p>Start with <a href="#/courses/discrete-math">Discrete Math</a> and <a href="#/courses/computer-systems">How Computers Execute Programs</a>. Each course includes six Python exercises, three readings, and a written design review. Basic Python is assumed; prerequisite links are recommendations, not locks.</p><ul><li><b>Systems:</b> algorithms → concurrency and databases → distributed systems → system design.</li><li><b>Math and ML:</b> probability and statistics + linear algebra and optimization → machine learning.</li><li><b>Performance:</b> computer systems + concurrency + linear algebra → performance and GPU systems.</li></ul><p>Use the exercises to predict and check behavior. Use design reviews to explain assumptions, tradeoffs, and counterexamples. Reviews are self-assessed; browser models do not replace native databases, threads, clusters, or GPU measurements. These are introductory foundations, not a company-specific interview question bank.</p></section>` : ''}
     <div class="course-grid">${COURSES.filter(c => !topic || c.topic === topic.id).map(card).join('')}</div>
@@ -27,7 +29,7 @@ export async function renderCourse(view, courseId, lessonId, all, renderProblem)
   if (lessonId && !lesson) return false;
   const crumb = `<a href="#/topics/${course.topic}">${esc(topicOf(course).title)}</a> / <a href="#/courses/${course.id}">${esc(course.title)}</a>`;
   if (!lesson) {
-    view.innerHTML = `<div class="list-page learning-page"><p>${crumb}</p><h1>${esc(course.title)}</h1><p>${esc(course.summary)}</p><p>${progress(course)}</p>${course.prerequisites.length ? `<p>Recommended preparation: ${course.prerequisites.map(id => `<a href="#/courses/${id}">${esc(COURSES.find(c => c.id === id).title)}</a>`).join(', ')}</p>` : ''}<p><a class="btn primary" href="${lessonHref(course,nextLesson(course,store))}">Continue course</a></p><div class="course-outline">${outline(course,all)}</div></div>`;
+    view.innerHTML = `<div class="list-page learning-page"><p>${crumb}</p><h1>${esc(course.title)}</h1><p>${esc(course.summary)}</p><p>${progress(course)}</p>${coursePrograms(course.id)}${course.prerequisites.length ? `<p>Recommended preparation: ${course.prerequisites.map(id => `<a href="#/courses/${id}">${esc(COURSES.find(c => c.id === id).title)}</a>`).join(', ')}</p>` : ''}<p><a class="btn primary" href="${lessonHref(course,nextLesson(course,store))}">Continue course</a></p><div class="course-outline">${outline(course,all)}</div></div>`;
     return true;
   }
   store.set('learning:lastCourse',course.id);

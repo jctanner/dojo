@@ -332,3 +332,18 @@ table.users td.actions .btn + .btn { margin-left: 8px; }
 .design-response { display: block; width: 100%; box-sizing: border-box; margin: 12px 0; padding: 12px; font: inherit; line-height: 1.6; resize: vertical; min-height: 220px; background: var(--bg); color: inherit; border: 1px solid var(--line); border-radius: 6px; }
 .design-rubric li, .foundations-path li { margin: 8px 0; }
 .foundations-path { margin: 20px 0 28px; }
+.program-summary { margin: 28px 0; }
+.program-meter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+.program-meter progress { flex: 1; min-width: 120px; }
+.program-page progress, .program-card progress { accent-color: var(--accent); height: 12px; max-width: 100%; }
+.program-dashboard, .program-capstone { padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 24px 0; }
+.program-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.program-actions a { white-space: normal; }
+.program-course-list { padding-left: 26px; }
+.program-course { padding: 12px 8px; border-bottom: 1px solid var(--line); }
+.program-course h3 { margin: 0; }
+.program-course p { margin: 6px 0; }
+.program-course progress { width: 100%; }
+.capstone-checklist label { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; cursor: pointer; }
+.capstone-checklist input { margin-top: 6px; flex: 0 0 auto; accent-color: var(--accent); }
+.program-page { overflow-wrap: anywhere; }

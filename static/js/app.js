@@ -1,6 +1,7 @@
 import { executeGo } from './go-runner.js';
 import { executePython } from './python-runner.js';
 import { renderHome, renderCourse, renderPractice } from './learning.js';
+import { renderPrograms } from './programs.js';
 import { problemMeta, TOPICS } from '../curriculum/index.js';
 import { SLUGS, loadProblem } from '../problems/index.js';
 import { BOOK, READING } from '../problems/_book.js';
@@ -769,6 +770,7 @@ async function route() {
   else if (nav === 'users') await renderUsers(view);
   else if (nav === 'account') renderAccount(view);
   else if (nav === 'home') renderHome(view);
+  else if (nav === 'programs' && parts.length <= 3) { if (!renderPrograms(view, parts[1], parts[2])) renderNotFound(); }
   else if (nav === 'courses' && parts.length === 1) renderHome(view, true);
   else if (nav === 'topics' && parts.length === 2) { if (!renderHome(view, true, parts[1])) renderNotFound(); }
   else if (nav === 'practice' && parts.length <= 2) { if (!renderPractice(view, await getCatalog(), parts[1])) renderNotFound(); }
