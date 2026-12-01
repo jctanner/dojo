@@ -1,3 +1,4 @@
+import { executeGo } from './go-runner.js';
 import { executePython } from './python-runner.js';
 import { renderHome, renderCourse, renderPractice } from './learning.js';
 import { problemMeta } from '../curriculum/index.js';
@@ -201,7 +202,7 @@ function renderResult(out, selectedCase, reference) {
   const ref = reference && reference[selectedCase];
   const over = r.limit != null && s.wallClock > r.limit;
   const err = run.error;
-  if (run.kind === 'python-asyncio') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>Python asyncio tests · deterministic model/tool fixtures</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This test passes.</p>'}${run.result != null ? `<b>Result</b><pre>${esc(show(run.result))}</pre>` : ''}${run.stdout ? `<b>Output</b><pre>${esc(run.stdout)}</pre>` : ''}`;
+  if (run.kind === 'python-asyncio' || run.kind === 'go') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>${run.kind === 'go' ? 'Go behavior checks · browser interpreter' : 'Python asyncio tests · deterministic model/tool fixtures'}</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This test passes.</p>'}${run.result != null ? `<b>Result</b><pre>${esc(show(run.result))}</pre>` : ''}${run.stdout ? `<b>Output</b><pre>${esc(run.stdout)}</pre>` : ''}`;
   if (run.kind === 'markov-yaml') return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}<p>YAML authoring checks — no workflow execution.</p>${err || r.detail ? `<div class="callout">${esc(err?.message || r.detail)}</div>` : '<p>This requirement passes.</p>'}${run.ok ? `<b>Document</b><pre>${esc(show(run.result))}</pre>` : ''}`;
   return `<div class="verdict ${cls}">${esc(out.verdict)}</div>${chips}
     ${r.verdict !== out.verdict ? `<div><b>${esc(r.name)}</b>: <span class="${r.verdict === 'Accepted' ? 'st-done' : 'st-failed'}">${esc(r.verdict)}</span></div>` : ''}
@@ -240,7 +241,7 @@ function mountConsole(host, editor, format = 'workflow') {
       return;
     }
     if (!out) {
-      body.innerHTML = `<div class="empty">${format === 'python-asyncio' ? 'Run your Python against the async fixtures. The first run loads the browser runtime.' : format === 'markov-yaml' ? 'Check your YAML against the lesson requirements.' : 'Run your workflow to see results.'} <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks the example; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> submits.</div>`;
+      body.innerHTML = `<div class="empty">${format === 'go' ? 'Run your Go against the behavior checks. The first run loads the browser interpreter.' : format === 'python-asyncio' ? 'Run your Python against the async fixtures. The first run loads the browser runtime.' : format === 'markov-yaml' ? 'Check your YAML against the lesson requirements.' : 'Run your workflow to see results.'} <kbd>Ctrl</kbd>+<kbd>Enter</kbd> checks the example; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> submits.</div>`;
       return;
     }
     if (out.error) {
@@ -382,6 +383,7 @@ async function renderProblem(slug, inCourse = false) {
   const p = all[idx];
   const isMarkov = p.format === 'markov-yaml';
   const isPython = p.format === 'python-asyncio';
+  const isGo = p.format === 'go';
   const starter = await source(slug, 'starter');
   const saved = store.get(`code:${slug}`, null);
   view.innerHTML = `<div class="workspace">
@@ -392,7 +394,7 @@ async function renderProblem(slug, inCourse = false) {
     </section>
     <div class="gutter"></div>
     <section class="pane right">
-      <div class="toolbar"><span class="file">${isPython ? 'agent.py' : isMarkov ? 'workflow.yaml' : problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
+      <div class="toolbar"><span class="file">${isGo ? 'exercise.go' : isPython ? 'agent.py' : isMarkov ? 'workflow.yaml' : problemMeta(slug).format === 'javascript' ? 'script.js (plain JavaScript)' : 'workflow.js'}</span>
         <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> run</span>
         <button class="btn" data-act="reset" title="Restore the starter script">Reset</button>
         ${LIVE_BUTTONS}
@@ -404,7 +406,7 @@ async function renderProblem(slug, inCourse = false) {
     </section></div>`;
   const root = view.querySelector('.workspace');
   splitters(root);
-  const editor = makeEditor(root.querySelector('.editor-wrap'), saved ?? starter, v => store.set(`code:${slug}`, v), isPython ? 'python' : isMarkov ? 'yaml' : 'javascript');
+  const editor = makeEditor(root.querySelector('.editor-wrap'), saved ?? starter, v => store.set(`code:${slug}`, v), isGo ? 'text/x-go' : isPython ? 'python' : isMarkov ? 'yaml' : 'javascript');
   const con = mountConsole(root.querySelector('.console'), editor, p.format);
   const left = root.querySelector('.left .pane-body');
   const prev = all[idx - 1];
@@ -419,7 +421,7 @@ async function renderProblem(slug, inCourse = false) {
     return `<li><b>${isMarkov ? `Requirement ${i + 1}` : i === 0 ? 'Example' : `Test ${i + 1}`}: ${esc(t.name)}</b>${bits.length ? `<pre>${esc(bits.join('\n'))}</pre>` : ''}</li>`;
   }).join('');
   const views = {
-    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
+    desc: () => `<div class="desc">${!inCourse ? `<p><a href="#/practice">Practice</a> / <a href="#/topics/${problemMeta(slug).topic}">${isGo ? 'Go' : isPython ? 'Python' : isMarkov ? 'Markov' : problemMeta(slug).topic === 'javascript' ? 'JavaScript' : 'Claude Dynamic Workflows'}</a></p>` : ''}<h2>${esc(p.title)}</h2>
       <div class="meta-line"><span class="diff-${p.difficulty}">${p.difficulty}</span><span class="cat cat-${p.category}">${p.category === 'Debug' ? 'Debug' : 'Build'}</span>
         ${solved().has(slug) ? '<span class="st-done">✓ Solved</span>' : ''}
         <div class="tags">${p.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div></div>
@@ -429,7 +431,7 @@ async function renderProblem(slug, inCourse = false) {
       ${p.python ? `<div class="python-box"><div class="python-label">In Python you'd write</div><pre><code>${esc(p.python)}</code></pre></div>` : ''}
       ${bookBox(slug)}
       <h3>${isMarkov ? 'Requirements' : 'Test cases'}</h3><ul>${tests}</ul>
-      <div class="limits">${isPython ? 'Real Python in your browser. Run tests the first case; Submit tests all cases. No API keys or model charges. First run downloads the Python runtime.' : isMarkov ? 'YAML checks only; no commands or templates execute. Run checks the first requirement; Submit checks them all.' : `Concurrency cap <b>${p.concurrency ?? 8}</b> · agent cap <b>${p.maxAgents ?? 200}</b>.
+      <div class="limits">${isGo ? 'Go runs locally in a browser interpreter, with selected standard-library APIs. Run checks the first case; Submit checks all cases. Native compiler and race-detector checks belong in your local Go environment.' : isPython ? 'Real Python in your browser. Run tests the first case; Submit tests all cases. No API keys or model charges. First run downloads the Python runtime.' : isMarkov ? 'YAML checks only; no commands or templates execute. Run checks the first requirement; Submit checks them all.' : `Concurrency cap <b>${p.concurrency ?? 8}</b> · agent cap <b>${p.maxAgents ?? 200}</b>.
         <b>Run</b> executes the example; <b>Submit</b> runs every test.`}</div>
       ${!inCourse ? `<p>${prev ? `<a href="#/p/${prev.slug}">Previous: ${esc(prev.title)}</a>` : ''} ${next ? `<a href="#/p/${next.slug}">Next: ${esc(next.title)}</a>` : ''}</p>` : ''}</div>`,
     hints: () => p.hints.map((h, i) => `<details class="hint"><summary>Hint ${i + 1}</summary><div>${esc(h).replace(/`([^`]+)`/g, '<code>$1</code>')}</div></details>`).join(''),
@@ -437,7 +439,7 @@ async function renderProblem(slug, inCourse = false) {
     subs: () => {
       const subs = store.get(`subs:${slug}`, []);
       if (!subs.length) return '<div class="empty">No submissions yet.</div>';
-      if (isMarkov || isPython) return `<table class="agents"><tr><th>When</th><th>Verdict</th></tr>${subs.map(s => `<tr><td>${esc(new Date(s.at).toLocaleString())}</td><td>${esc(s.verdict)}</td></tr>`).join('')}</table>`;
+      if (isMarkov || isPython || isGo) return `<table class="agents"><tr><th>When</th><th>Verdict</th></tr>${subs.map(s => `<tr><td>${esc(new Date(s.at).toLocaleString())}</td><td>${esc(s.verdict)}</td></tr>`).join('')}</table>`;
       return `<table class="agents"><tr><th>when</th><th>verdict</th><th>wall clock</th><th>agents</th></tr>${subs.map(s => `
         <tr><td>${esc(new Date(s.at).toLocaleString())}</td><td class="${s.verdict === 'Accepted' ? 'st-done' : 'st-failed'}">${esc(s.verdict)}</td>
         <td class="mono">${s.wall == null ? '—' : fmtMs(s.wall)}</td><td class="mono">${s.agents ?? '—'}</td></tr>`).join('')}</table>`;
@@ -467,7 +469,9 @@ async function renderProblem(slug, inCourse = false) {
     buttons.forEach(b => (b.disabled = true));
     con.busy(isMarkov ? (mode === 'run' ? 'Checking first requirement' : 'Checking YAML requirements') : (mode === 'run' ? 'Running example' : 'Judging all tests'));
     const reference = mode === 'submit' ? await source(slug, 'solution') : null;
-    const res = isPython
+    const res = isGo
+      ? await executeGo(p, editor.get(), mode, label => con.busy(label))
+      : isPython
       ? await executePython(p, editor.get(), mode, label => con.busy(label))
       : await execute({ kind: 'judge', slug, source: editor.get(), mode, reference });
     buttons.forEach(b => (b.disabled = false));
@@ -498,8 +502,8 @@ async function renderProblem(slug, inCourse = false) {
     const { path } = await saveScript(slug, editor.get());
     await sendPrompt(`I'm practising Claude Code workflow scripts in the Workflow Dojo, problem "${p.title}": ${oneLine(p.description).slice(0, 700)} My current script is at ${path}. ${con.summary()} Read my script and give me one concrete hint toward the fix. Do not write the full solution, and do not run anything.`);
   };
-  if (!isMarkov && !isPython) revealLive(root);
-  if (isMarkov || isPython) {
+  if (!isMarkov && !isPython && !isGo) revealLive(root);
+  if (isMarkov || isPython || isGo) {
     root.querySelectorAll('.live-btn, [data-tab="claude"], [data-tab="timeline"], [data-tab="agents"], [data-tab="logs"]').forEach(el => { el.hidden = true; });
   }
   if (problemMeta(slug).format === 'javascript') root.querySelector('[data-act="real"]')?.remove();

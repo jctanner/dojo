@@ -12,6 +12,9 @@ authoring exercises and six guided readings; its checks do not execute commands.
 Python exercises and six readings, from awaited model calls to a bounded agent
 loop. Exercises run in an isolated browser runtime with deterministic tool/model
 fixtures and no API charges.
+[Go Basics for Markov Core Development](docs/go-course.md) adds fourteen Go
+exercises and seven readings, ending in an executor/store capstone. A local
+browser interpreter provides practice; native Go validation checks the fixtures.
 Existing exercise URLs, saved code, and completion history are preserved.
 
 Learn to create, run and debug Claude Code **workflow scripts**, the
@@ -99,7 +102,7 @@ first admin.
 ```bash
 uv venv && uv pip install -e '.[dev]'
 ANTHROPIC_BASE_URL=... ANTHROPIC_API_KEY=... .venv/bin/python -m dojo   # http://127.0.0.1:8080
-npm test                                        # simulator + every problem; requires Python 3.11+
+npm test                                        # simulator + every problem; requires Python 3.11+ and Go 1.22+
 .venv/bin/python -m unittest discover -s tests  # server, with `cat` as the shell
 ```
 
