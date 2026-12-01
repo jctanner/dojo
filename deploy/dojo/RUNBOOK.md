@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `c2101340dbf7e9739fc6573b0d192e467e6be207`; release `/opt/dojo/releases/c210134`.
+- Current Dojo source: `2e940b025d98b9b9bb111e0b4072388457a5eb7c`; release `/opt/dojo/releases/2e940b0`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -488,3 +488,12 @@ the trigger, parser, publication-gate, and privilege-stage reference solutions,
 plus existing attention and asyncio exercises. No production credentials or
 account writes were needed. No reboot was needed for this static-assets release;
 earlier reboot evidence remains above.
+
+## Neutral Fullsend course wording (2026-12-01)
+
+Source `2e940b025d98b9b9bb111e0b4072388457a5eb7c` removes personal employment
+references from the course summary and design review. Generated curriculum and
+authoring sources agree. Full npm test passed. Static-only offline image
+`5a0e618fe1dd2c15f5d6963f60f3137f5be0d0b9bc938dd03b6a8f7186ec5eea`
+activated as `2e940b0`; rollback release is `c210134`. Served assets matched
+local hashes, HTTPS health returned 200, and protected API access returned 401.
