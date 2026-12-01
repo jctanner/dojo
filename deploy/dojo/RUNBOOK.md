@@ -9,7 +9,7 @@
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
 - Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
 - HTTPS URL `https://dojo.tailcb82af.ts.net`.
-- Current Dojo source: `89a81a21196f58e6f6ac2e260fe2449b8f2c4540`; release `/opt/dojo/releases/89a81a2`.
+- Current Dojo source: `b2c88028b3f7e76488159b7310295746701f65a3`; release `/opt/dojo/releases/b2c8802`.
 - Original runtime source: `68a0ae543e7f233a6a12715074faa4337304b152`.
 - Claude CLI `2.1.333`; original image tag `localhost/dojo:68a0ae5-claude2.1.333`.
 - Original image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
@@ -248,3 +248,30 @@ state, token, or firewall changes are included.
 Release `89a81a2` activated successfully. Live CSS, app JS, and curriculum
 assets matched the tested files; HTTPS health returned 200. Previous release
 `f7eca8e` is retained for rollback.
+
+## Python asyncio for Agent Builders (2026-11-30)
+
+Source `b2c88028b3f7e76488159b7310295746701f65a3` adds six readings and twelve
+runnable Python exercises, ending in a bounded model/tool agent loop. Course:
+`https://dojo.tailcb82af.ts.net/#/courses/python-asyncio-agents`.
+See `docs/asyncio-course.md` for authoring and execution boundaries.
+
+Image ID `3b8f9a9236ed43b96e61108bcfb6e0cc46707b8d51affce6d4f563952929bda1`.
+Built offline from the same original runtime image, copying only static assets.
+Release `b2c8802` was prewarmed and activated; `89a81a2` remains for rollback.
+No server, state, relay secret, guest networking, or host configuration changes.
+The Python runtime downloads from pinned Pyodide 0.27.7 on the learner's browser,
+so no container egress exception is needed. Each submission executes in a fresh
+worker inside an opaque-origin sandbox; model/tool fixtures incur no API charges.
+
+Validation: full `npm test` passed. All twelve Python references were Accepted
+and all starters failed in both native CPython and browser Pyodide. Browser
+probes confirmed Dojo API and unrelated external requests were blocked, a
+blocking loop hit the parent deadline, and the next submission succeeded.
+Course overview, readings, and capstone fit desktop and mobile viewports.
+After activation, served HTML, runner, harness, curriculum, fixture catalog,
+and app JS matched the tested files. Health returned 200; unauthenticated API
+access returned 401. The first exercise and agent-loop capstone were both
+Accepted through the deployed HTTPS site's actual browser runtime. No new
+reboot was performed for this static-assets-only release; the preceding guest
+reboot and relay PTY evidence remains recorded above.
