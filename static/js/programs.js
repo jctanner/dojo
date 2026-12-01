@@ -18,8 +18,8 @@ export function renderProgramSummary() {
 }
 
 export function coursePrograms(courseId) {
-  const programs = PROGRAMS.filter(p => p.courses.includes(courseId));
-  return programs.length ? `<p class="course-programs">Counts toward: ${programs.map(p => `<a href="#/programs/${p.id}">${esc(p.title)}</a>`).join(' · ')}</p>` : '';
+  const programs = PROGRAMS.filter(p => p.courses.includes(courseId) || p.electives.includes(courseId));
+  return programs.length ? `<section class="course-programs" aria-label="Included in programs"><h2>Included in programs</h2><ul>${programs.map(p => `<li><a href="#/programs/${p.id}">${esc(p.title)}</a> <span class="muted">— ${p.courses.includes(courseId) ? 'Required course' : 'Elective'}</span></li>`).join('')}</ul>${programs.some(p => p.electives.includes(courseId)) ? '<p class="muted">Electives are optional and do not affect program completion.</p>' : ''}</section>` : '';
 }
 
 export function renderPrograms(view, programId, section) {
