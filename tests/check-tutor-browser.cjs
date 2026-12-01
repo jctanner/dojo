@@ -21,7 +21,7 @@ const fs=require('node:fs');fs.mkdirSync('.state/tutor-tests',{recursive:true});
  await page.route('**/api/workspace/scripts/*',route=>{if(failSave)return route.fulfill({status:503,json:{detail:'Temporary workspace failure'}});const data=route.request().postDataJSON();files.push(data.source);return route.fulfill({json:{path:'/workspace/scripts/'+route.request().url().split('/').pop()+'.workflow.js'}});});
  const base='http://127.0.0.1:8093/';
  await page.goto(base+'#/courses/discrete-math/logic-reading');
- await page.locator('[data-tutor-open]').click();await page.locator('.tutor-question').fill('Why is the converse different?');
+ await page.locator('[data-tutor-open]').click();await page.waitForTimeout(250);assert(await page.locator('.tutor-question').evaluate(el=>el===document.activeElement),'Reattaching must preserve composer focus');await page.locator('.tutor-question').fill('Why is the converse different?');
  assert.equal(files.length,0,'Opening help must not send a question');
  await page.locator('.tutor-question').press('Control+Enter');await page.locator('.tutor-send-status').filter({hasText:'Sent about'}).waitFor();
  let context=JSON.parse(files.at(-1).split('export default ')[1].slice(0,-2));assert.equal(context.kind,'reading');assert.match(context.lesson,/implication|implies|true/i);assert.equal(context.question,'Why is the converse different?');

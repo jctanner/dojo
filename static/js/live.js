@@ -140,7 +140,8 @@ function connect(session) {
   ws.onopen = () => {
     setState(`Claude · ${session.model}`, 'ok');
     resize();
-    live.term && live.term.focus();
+    // Reattaching must not steal focus while the learner is composing a question.
+    if (!document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) live.term && live.term.focus();
   };
   ws.onmessage = ({ data }) => {
     if (typeof data === 'string') {
