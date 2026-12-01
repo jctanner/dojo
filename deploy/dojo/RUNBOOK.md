@@ -7,9 +7,12 @@
 - Bridge `br0`, static LAN `192.168.1.22/24`, gateway/DNS `192.168.1.1`.
 - Address approved by jtanner; three duplicate-address ARP probes received no replies.
 - Disk `/var/lib/libvirt/images/dojo.qcow2`; seed `/var/lib/libvirt/images/dojo-seed.iso`.
-- Planned tailnet name `dojo.tailcb82af.ts.net`; planned HTTPS URL `https://dojo.tailcb82af.ts.net`.
+- Tailnet name `dojo.tailcb82af.ts.net`, address `100.64.253.117`.
+- HTTPS URL `https://dojo.tailcb82af.ts.net`.
 - Dojo source pinned to `68a0ae543e7f233a6a12715074faa4337304b152`.
-- No application image deployed yet. CLI version and image digest remain to be pinned.
+- Claude CLI `2.1.333`; image tag `localhost/dojo:68a0ae5-claude2.1.333`.
+- Image ID `22f6915199ad8f55d828fea29c6a2c51f07c63c9909503e2802668da7c8fdc55`.
+- Manifest digest `sha256:83926bd87126f3925c6c941fb3854e78f9b9216815dfa20f33a742be0329597c`.
 
 ## Provisioning
 
@@ -24,7 +27,53 @@ The guest installs rootless Podman, qemu-guest-agent, Tailscale and a dedicated
 `/var/lib/dojo/data`. `dojo-private.service` loads its own nftables table;
 it does not flush other tables. App port 8080 is refused outside loopback;
 HTTPS is refused outside loopback/Tailscale. SSH is limited to LAN/Tailscale.
-Container egress restriction is still to be implemented before application startup.
+`dojo-egress.service` restricts UID 1001 outbound connections to relay HTTPS
+(`100.106.108.111:443`) and established replies. The container pins the relay
+hostname in `/etc/hosts`, so runtime DNS is unnecessary. Its slirp4netns network
+disables host loopback access. The user manager requires the egress service at
+boot. This is guest-only filtering; Tailscale and guest maintenance run outside
+the restricted UID. Relay address changes require updating the hosts mapping
+and firewall together.
+
+The runtime uses an immutable local image ID, read-only root filesystem,
+no capabilities, no privilege escalation, a 256 MiB temporary directory,
+and only the persistent state bind mount. The service has a 1536 MiB memory
+limit and 256-task limit. Claude sessions share this container and UID: only
+trusted user accounts belong here.
+
+## Build and runtime
+
+The initial build copied `git archive 68a0ae543e7f233a6a12715074faa4337304b152`
+into `/var/lib/dojo/build/68a0ae5`, then ran as `dojo`:
+
+```sh
+podman build --build-arg CLAUDE_CODE_VERSION=2.1.333 \
+  -t localhost/dojo:68a0ae5-claude2.1.333 \
+  -f /var/lib/dojo/build/68a0ae5/Containerfile /var/lib/dojo/build/68a0ae5
+```
+
+The Containerfile resolves a base tag and Python dependencies during build;
+the resulting image is pinned, but rebuilding can produce a different digest.
+Keep this image for rollback. Builds need broader network access than runtime;
+for a future build, stop dojo first and explicitly manage the guest-only egress
+restriction for the maintenance interval. Restore and verify the restriction
+before restarting dojo. Never leave a live Claude container with build-time egress.
+
+`install-runtime.sh` takes an absolute directory containing these deployment
+files. It installs the firewall, initializes the admin offline, installs the
+Quadlet and starts Serve. Admin initialization passes the generated password
+over stdin to a one-shot networkless container; it never puts it in an argument,
+environment variable, image, bind mount, or log. The application service receives
+no bootstrap password. The current service has no relay token, so live sessions
+are disabled until human credential setup.
+
+Guest service commands:
+
+```sh
+sudo -iu dojo env XDG_RUNTIME_DIR=/run/user/1001 systemctl --user status dojo
+sudo -iu dojo env XDG_RUNTIME_DIR=/run/user/1001 systemctl --user restart dojo
+sudo tailscale serve status
+```
 
 Dojo's AGENTS.md directs Breadboard deployment, but those targets import images
 into K3s and manipulate Kubernetes resources/relay credentials. CC-133 explicitly
@@ -52,6 +101,25 @@ with a dedicated relay project token granting `claude-haiku-5-5`. Proposed
 limits: two dojo sessions and a $5/day relay project cap if supported. Verify
 available relay controls with the operator before enabling live access.
 
+The human configures the Anthropic upstream and `dojo` project/grants in the
+relay admin UI, coordinating with its live deployment owners. In the human's
+own SSH terminal on dojo, enter the issued project token with:
+
+```sh
+sudo /usr/local/sbin/dojo-set-relay-token
+```
+
+The helper prompts without echo, creates a root-only 0400 master at
+`/root/dojo-relay-token`, supplies a Podman secret through stdin, adds its
+environment-secret reference to the Quadlet, and restarts dojo. It refuses
+to overwrite an existing token; rotation needs a separate procedure. Agents
+must not invoke this helper or inspect the master/runtime secret. Do not run
+`podman inspect` indiscriminately after credential setup.
+
+To retrieve the generated admin password, the human runs
+`sudo cat /root/dojo-admin-password` in their own terminal, then logs in as
+`admin` at the HTTPS URL. Never paste the password into chat.
+
 Generate the dojo admin password locally with a root-only 0400 master;
 the operator retrieves it privately. Remove the bootstrap password from the
 runtime environment after initial account creation so Claude subprocesses do
@@ -66,9 +134,17 @@ not inherit it. Never print tokens, password hashes, or application signing keys
 - SSH host key retrieved through libvirt guest-exec and pinned in ignored
   `.state/cc-133/known_hosts`; strict SSH connection succeeded. ED25519 fingerprint:
   `SHA256:oZ/TxVUuRJf63MgvhlHWG3VVIMxf022prwO2qyPMghY`.
-- Guest filesystem has approximately 18 GiB available. Tailscale is logged out.
-- Pending: Tailscale enrollment, pinned container deployment, credential setup,
-  health/login/static lesson/live Claude checks, and guest reboot test.
+- Tailscale enrollment completed by jtanner. Relay HTTPS health returns 200 from
+  the guest without credentials; Claude CLI `--version` reports `2.1.333`.
+- Admin master permissions verified as root:root 0400; value never displayed.
+- Rootless runtime active; tailnet HTTPS health and static page return 200;
+  unauthenticated session API returns 401. LAN ports 8080 and 443 refused.
+- `check-network.py` passed inside the container: relay HTTPS health 200 with
+  certificate verification; tested LAN router, public IPv4/IPv6, relay admin
+  port 8443, and slirp host loopback SSH connections blocked.
+- Pending: human login/static lesson, relay credential setup/project limits,
+  live Claude checks, and guest reboot test. The human-only relay token helper
+  is installed but has not been executed; no Anthropic/relay credentials accessed.
 - No host reboot: it would disrupt other services.
 - CC Memory is unavailable here. Coordinator handoff must create a VM record
   with `hosted_on` m720q and a relationship to model-relay after validation.

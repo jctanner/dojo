@@ -1,0 +1,11 @@
+[Unit]
+Description=Restrict dojo runtime egress to relay HTTPS
+Before=user@1001.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/dojo/egress.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

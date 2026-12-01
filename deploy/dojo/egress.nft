@@ -1,0 +1,14 @@
+# Rootless slirp4netns connections belong to the dedicated dojo UID.
+# Relay hostname is pinned in the container hosts file; runtime DNS is unnecessary.
+destroy table inet dojo_egress
+table inet dojo_egress {
+    chain output {
+        type filter hook output priority -10; policy accept;
+        meta skuid 1001 jump dojo_only
+    }
+    chain dojo_only {
+        ct state established,related accept
+        ip daddr 100.106.108.111 tcp dport 443 accept
+        counter reject with icmpx type admin-prohibited
+    }
+}
